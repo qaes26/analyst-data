@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المساق الأكاديمي: تحليل وتصميم نظم المعلومات | إعداد قيس جازي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Vintage & Classic Palette for Old Book Theme */
+            --primary: #d4af37; /* Classic Gold */
+            --secondary: #b45309; /* Deep Bronze/Copper */
+            --accent: #991b1b; /* Crimson Red */
+            --success: #15803d; /* Classic Green */
+            --warning: #ca8a04; /* Dark Amber */
+            --danger: #7f1d1d; /* Dark Red */
+            
+            /* Glassmorphism Backgrounds (Warm Sepia/Dark) */
+            --card-bg: rgba(20, 15, 10, 0.35); /* Reduced opacity */
+            --card-border: rgba(212, 175, 55, 0.25);
+            --glass-blur: blur(8px); /* less blur to see the book better */
+            
+            /* Text Colors */
+            --text-dark: #fef3c7; /* Parchment white */
+            --text-gray: #d6d3d1; /* Muted parchment */
+            
+            --shadow-glow: 0px 0px 20px rgba(212, 175, 55, 0.2);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            color: var(--text-dark);
+            line-height: 1.8;
+            font-size: 16px;
+            overflow-x: hidden;
+            background-color: #1c1917;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        /* =========================================
+           VINTAGE BOOK BACKGROUND
+           ========================================= */
+        .scenic-background {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            /* Book Only */
+            background: url('https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat fixed;
+            z-index: -3;
+        }
+
+        .dark-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            /* Lighter overlay to let the book show */
+            background: linear-gradient(to bottom, rgba(20, 15, 10, 0.2), rgba(10, 5, 2, 0.5));
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* =========================================
+           LAYOUT & GLASSMORPHISM
+           ========================================= */
+        .app-container { display: flex; min-height: 100vh; }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 320px;
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--card-border);
+            padding: 2.5rem 1.5rem;
+            position: fixed;
+            top: 2rem; bottom: 2rem; right: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+            overflow-y: auto;
+            z-index: 10;
+            display: flex; flex-direction: column;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px dashed rgba(212, 175, 55, 0.3);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.6rem; font-weight: 800;
+            color: var(--primary);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .author-badge {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: #1a0f00;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.95rem; font-weight: 800;
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .nav-menu { list-style: none; flex-grow: 1; }
+        .nav-item { margin-bottom: 0.8rem; }
+        
+        .nav-link {
+            display: flex; align-items: center;
+            padding: 1rem 1.2rem;
+            color: var(--text-gray);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            transition: all 0.3s ease;
+            position: relative;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+            background: rgba(212, 175, 55, 0.1);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .quiz-link {
+            background: linear-gradient(135deg, rgba(180, 83, 9, 0.2), rgba(212, 175, 55, 0.2));
+            color: var(--primary);
+            border: 1px solid var(--secondary);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-right: 360px;
+            padding: 2rem 3rem 4rem 2rem;
+            width: 100%; max-width: 1300px;
+        }
+
+        /* Content Sections */
+        .content-section {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 3.5rem; margin-bottom: 2.5rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .content-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+            border-color: rgba(212, 175, 55, 0.4);
+        }
+
+        .section-title {
+            font-size: 2.2rem; font-weight: 800; margin-bottom: 2.5rem;
+            color: #fff; display: flex; align-items: center; gap: 1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .section-title span.icon {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            width: 50px; height: 50px; border-radius: 15px;
+            display: flex; justify-content: center; align-items: center;
+            color: #1a0f00; font-size: 1.5rem;
+            box-shadow: var(--shadow-glow);
+        }
+
+        p { margin-bottom: 1.5rem; font-size: 1.1rem; color: #e7e5e4; }
+        
+        .sub-heading {
+            color: var(--primary); font-size: 1.4rem;
+            margin: 2.5rem 0 1.2rem; font-weight: 800;
+            display: inline-block; position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .sub-heading::after {
+            content: ''; position: absolute; bottom: -5px; right: 0;
+            width: 50%; height: 3px; background: var(--secondary);
+            border-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        ul, ol { margin-bottom: 1.5rem; padding-right: 1.5rem; color: #e7e5e4; font-size: 1.1rem; }
+        li { margin-bottom: 0.8rem; position: relative; }
+
+        ul { list-style: none; }
+        ul li::before {
+            content: '✦'; color: var(--primary);
+            position: absolute; right: -1.5rem; font-size: 1.2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Info & Alert Boxes */
+        .info-box {
+            background: rgba(212, 175, 55, 0.05);
+            border-radius: var(--radius-md); padding: 2rem; margin: 2rem 0;
+            border-right: 4px solid var(--primary);
+            border-left: 1px solid rgba(212, 175, 55, 0.1);
+            box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.05);
+        }
+
+        .alert-box {
+            background: rgba(180, 83, 9, 0.05);
+            border-radius: var(--radius-md); padding: 2rem; margin: 2rem 0;
+            border-right: 4px solid var(--secondary);
+            border-left: 1px solid rgba(180, 83, 9, 0.1);
+            box-shadow: inset 0 0 20px rgba(180, 83, 9, 0.05);
+        }
+
+        /* Diagrams - Flow */
+        .flow-diagram {
+            display: flex; justify-content: center; align-items: center;
+            gap: 1rem; margin: 3rem 0; flex-wrap: wrap;
+        }
+
+        .flow-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 1.5rem 2.5rem; border-radius: var(--radius-lg);
+            font-weight: 800; font-size: 1.2rem; color: #fef3c7;
+            text-align: center; position: relative; z-index: 2;
+            backdrop-filter: blur(5px);
+        }
+
+        .flow-box.highlight {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: #1a0f00; border: none; transform: scale(1.05);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .flow-arrow {
+            width: 50px; height: 4px;
+            background: linear-gradient(to left, var(--primary), var(--secondary));
+            position: relative; box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .flow-arrow::after {
+            content: ''; position: absolute; left: -2px; top: -6px;
+            border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+            border-right: 12px solid var(--primary);
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+        }
+
+        /* Charts Styling */
+        .chart-wrapper { display: flex; gap: 2rem; margin-top: 2.5rem; }
+
+        .chart-container {
+            flex: 1; background: rgba(0,0,0,0.4); padding: 2rem;
+            border-radius: var(--radius-lg); border: 1px dashed rgba(212, 175, 55, 0.3);
+        }
+
+        .chart-title { text-align: center; margin-bottom: 2rem; font-weight: 800; color: var(--primary); }
+
+        .bar-chart {
+            display: flex; align-items: flex-end; height: 250px;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.4); padding: 1rem 1rem 0; gap: 20px;
+        }
+
+        .bar-group {
+            flex: 1; display: flex; flex-direction: column;
+            justify-content: flex-end; height: 100%; position: relative;
+        }
+
+        .bar {
+            width: 100%; background: linear-gradient(to top, rgba(180, 83, 9, 0.5), var(--primary));
+            border-radius: 8px 8px 0 0; display: flex; align-items: flex-start; justify-content: center;
+            color: #1a0f00; font-size: 0.85rem; font-weight: 800; padding-top: 10px;
+            transition: all 0.4s; box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        .bar:hover { filter: brightness(1.2); transform: scaleY(1.02); }
+
+        .bar.stack-top { background: linear-gradient(to top, rgba(153, 27, 27, 0.5), var(--accent)); border-radius: 8px 8px 0 0; color: #fff;}
+        .bar.stack-bottom { background: linear-gradient(to top, rgba(180, 83, 9, 0.5), var(--secondary)); border-radius: 0; color: #fff;}
+        
+        .bar-label {
+            position: absolute; bottom: -35px; width: 100%;
+            text-align: center; font-size: 0.9rem; font-weight: 700; color: #d6d3d1;
+        }
+
+        /* Problem Tree */
+        .tree-container {
+            display: flex; flex-direction: column; align-items: center;
+            background: rgba(0,0,0,0.3); padding: 3rem; border-radius: var(--radius-lg);
+            margin: 2rem 0; border: 1px solid rgba(212, 175, 55, 0.2); gap: 1.5rem;
+        }
+        
+        .tree-level {
+            padding: 1.2rem 2.5rem; border-radius: var(--radius-md);
+            text-align: center; font-weight: 800; position: relative; z-index: 2;
+            backdrop-filter: blur(5px); color: #fff;
+        }
+
+        .tree-level:not(:last-child)::after {
+            content: ''; position: absolute; bottom: -1.5rem; left: 50%; transform: translateX(-50%);
+            width: 2px; height: 1.5rem; background-color: rgba(212, 175, 55, 0.5); z-index: -1;
+        }
+        
+        .tree-top { background: rgba(153, 27, 27, 0.4); border: 1px solid var(--accent); width: 85%; }
+        .tree-middle { background: rgba(180, 83, 9, 0.4); border: 1px solid var(--secondary); width: 65%; }
+        .tree-bottom { background: rgba(212, 175, 55, 0.3); border: 1px solid var(--primary); width: 95%; }
+
+        /* Quiz UI */
+        .quiz-status {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,0,0,0.3); padding: 1.5rem 2rem; border-radius: var(--radius-lg);
+            margin-bottom: 2.5rem; font-weight: 800; font-size: 1.2rem;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        #score-counter {
+            background: rgba(21, 128, 61, 0.2); color: #4ade80;
+            padding: 0.5rem 1rem; border-radius: 10px; border: 1px solid var(--success);
+        }
+
+        .question-text {
+            font-size: 1.6rem; color: var(--primary); margin-bottom: 2.5rem;
+            font-weight: 800; line-height: 1.5; text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .options-grid { display: grid; gap: 1.2rem; }
+
+        .btn-option {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 1.5rem; border-radius: var(--radius-md);
+            text-align: right; font-family: inherit; font-size: 1.15rem;
+            font-weight: 700; color: #fef3c7; cursor: pointer;
+            transition: all 0.3s; position: relative; overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-option:hover:not(:disabled) {
+            border-color: var(--primary); color: #fff;
+            transform: translateY(-3px); background: rgba(212, 175, 55, 0.15);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .btn-option.correct {
+            background: rgba(21, 128, 61, 0.4); border-color: var(--success);
+            color: #fff; box-shadow: 0 0 10px rgba(21, 128, 61, 0.5);
+        }
+
+        .btn-option.incorrect {
+            background: rgba(127, 29, 29, 0.5); border-color: var(--danger);
+            color: #fff; box-shadow: 0 0 10px rgba(127, 29, 29, 0.5);
+        }
+
+        .explanation-box {
+            margin-top: 2rem; padding: 2rem;
+            background: rgba(0,0,0,0.6); border-radius: var(--radius-md);
+            border-right: 6px solid var(--primary); border-left: 1px solid rgba(212, 175, 55, 0.2);
+            display: none; font-size: 1.1rem; color: #fff;
+            animation: slideIn 0.4s ease forwards;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: #1a0f00; border: none; padding: 1.2rem 3rem;
+            border-radius: 30px; font-family: inherit; font-size: 1.2rem;
+            font-weight: 800; cursor: pointer; margin-top: 2.5rem;
+            transition: all 0.3s; box-shadow: var(--shadow-glow);
+            display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .results-panel {
+            text-align: center; display: none; padding: 4rem 2rem;
+            background: rgba(0,0,0,0.5); border-radius: var(--radius-lg);
+            border: 1px solid rgba(212, 175, 55, 0.2); backdrop-filter: blur(10px);
+        }
+
+        .score-display {
+            width: 200px; height: 200px; border-radius: 50%;
+            background: rgba(0,0,0,0.6); border: 8px solid var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 3.5rem; font-weight: 800; margin: 0 auto 2rem;
+            color: var(--primary); box-shadow: 0 0 30px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.5);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .app-container { flex-direction: column; }
+            .sidebar { 
+                position: relative; width: 100%; height: auto; 
+                top: 0; right: 0; bottom: 0; border-radius: 0;
+                padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.7); 
+                z-index: 20; border-bottom: 2px solid rgba(212, 175, 55, 0.5);
+                margin-bottom: 1rem;
+            }
+            .sidebar-header { margin-bottom: 1rem; padding-bottom: 1rem; }
+            .nav-menu { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+            .nav-item { margin-bottom: 0; flex: 1 1 48%; }
+            .nav-link { padding: 0.8rem; font-size: 0.95rem; text-align: center; justify-content: center; }
+            .main-content { margin-right: 0; padding: 1rem; }
+            .chart-wrapper { flex-direction: column; }
+            .flow-diagram { flex-direction: column; gap: 0.5rem; }
+            .flow-arrow { width: 4px; height: 25px; background: linear-gradient(to bottom, var(--primary), var(--secondary)); }
+            .flow-arrow::after { left: -4px; top: auto; bottom: -2px; border-top: 10px solid var(--secondary); border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: none;}
+        }
+
+        @media (max-width: 768px) {
+            body { font-size: 15px; }
+            .content-section { padding: 1.5rem; margin-bottom: 1.5rem; border-radius: 12px; }
+            .section-title { font-size: 1.5rem; flex-direction: column; text-align: center; gap: 0.8rem; margin-bottom: 1.5rem;}
+            .section-title span.icon { width: 45px; height: 45px; font-size: 1.3rem; }
+            .sub-heading { font-size: 1.2rem; }
+            .info-box, .alert-box { padding: 1.2rem; margin: 1.5rem 0; font-size: 0.95rem;}
+            .question-text { font-size: 1.2rem; margin-bottom: 1.5rem; }
+            .btn-option { padding: 1rem; font-size: 1rem; }
+            .score-display { width: 140px; height: 140px; font-size: 2.5rem; border-width: 5px; }
+            .tree-level { padding: 1rem; width: 100% !important; font-size: 0.95rem; }
+            .nav-item { flex: 1 1 100%; }
+            .bar-chart { height: 180px; gap: 8px; }
+            .flow-box { padding: 1rem 1.5rem; font-size: 1rem; }
+            .btn-primary { padding: 1rem 2rem; font-size: 1.1rem; width: 100%; justify-content: center;}
+            .quiz-status { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Vintage Background Elements -->
+    <div class="scenic-background"></div>
+    <div class="dark-overlay"></div>
+
+    <div class="app-container">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>نظم المعلومات</h2>
+                <div class="author-badge">إعداد: قيس جازي ✦</div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#section-1" class="nav-link active">1. المفهوم والأساسيات</a></li>
+                <li class="nav-item"><a href="#section-2" class="nav-link">2. النظام وتحليل العمليات</a></li>
+                <li class="nav-item"><a href="#section-3" class="nav-link">3. نمذجة وتحليل البيانات</a></li>
+                <li class="nav-item"><a href="#section-4" class="nav-link">4. الذكاء الاصطناعي</a></li>
+                <li class="nav-item"><a href="#section-5" class="nav-link">5. إدارة المشاريع</a></li>
+                <li class="nav-item"><a href="#section-6" class="nav-link">6. التحليل الاستراتيجي</a></li>
+                <li class="nav-item" style="margin-top: 2rem;">
+                    <a href="#quiz-section" class="nav-link quiz-link">
+                        📖 ابدأ التقييم الأكاديمي
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Section 1 -->
+            <section id="section-1" class="content-section">
+                <h2 class="section-title"><span class="icon">1</span> مدخل إلى تحليل وتصميم نظم المعلومات</h2>
+                <p>عملية منهجية تهدف إلى دراسة نظام قائم أو مقترح لفهم مشكلاته واحتياجاته، ثم وضع تصور تفصيلي لنظام جديد أو مُحسن يلبي متطلبات المستخدمين بكفاءة وفعالية. يمكن تقسيم المفهوم إلى جزأين رئيسيين:</p>
+                
+                <div class="info-box">
+                    <h3 class="sub-heading" style="margin-top:0">أولاً: تحليل نظم المعلومات (Systems Analysis)</h3>
+                    <p>هو مرحلة <strong>فهم المشكلة</strong> وتحديد المتطلبات، وتشمل:</p>
+                    <ul>
+                        <li>دراسة النظام الحالي وتحديد نقاط القوة والضعف.</li>
+                        <li>تحديد احتياجات المستخدمين (المتطلبات الوظيفية وغير الوظيفية).</li>
+                        <li>تحليل العمليات والبيانات.</li>
+                        <li>تقييم الجدوى التقنية والاقتصادية والتشغيلية.</li>
+                    </ul>
+
+                    <h3 class="sub-heading">ثانياً: تصميم نظم المعلومات (Systems Design)</h3>
+                    <p>هو مرحلة <strong>تحويل المتطلبات إلى مخطط عملي</strong> لبناء النظام، وتشمل:</p>
+                    <ul>
+                        <li>تصميم قاعدة البيانات وواجهات المستخدم.</li>
+                        <li>تصميم المدخلات والمخرجات.</li>
+                        <li>تصميم الإجراءات والضوابط الأمنية.</li>
+                        <li>إعداد المواصفات الفنية للتنفيذ.</li>
+                    </ul>
+                </div>
+
+                <div class="alert-box">
+                    <strong>💡 مثال توضيحي (نظام تسجيل جامعي):</strong><br>
+                    في مرحلة *التحليل* ندرس مشاكل التسجيل اليدوي، عدد الطلبة، وآلية الدفع. وفي مرحلة *التصميم* ننشئ جداول قاعدة البيانات للطلبة، ونصمم شاشة تسجيل المواد وآلية احتساب الرسوم.
+                </div>
+                
+                <h3 class="sub-heading">أهمية التحليل والتصميم:</h3>
+                <p>تقليل فشل المشاريع التقنية، ضمان توافق النظام مع أهداف المؤسسة، تحسين كفاءة العمليات، تقليل التكاليف والأخطاء، وتعزيز أمن المعلومات.</p>
+            </section>
+
+            <!-- Section 2 -->
+            <section id="section-2" class="content-section">
+                <h2 class="section-title"><span class="icon">2</span> مكونات النظام وتحليل العمليات</h2>
+                <p>يتكون أي نظام من تدفق أساسي يبدأ من المدخلات وينتهي بالمخرجات، مع وجود تغذية راجعة لضمان التحسين المستمر:</p>
+
+                <div class="flow-diagram">
+                    <div class="flow-box">مدخلات <br><span style="font-size:0.9rem; color:var(--text-gray);">(Inputs)</span></div>
+                    <div class="flow-arrow"></div>
+                    <div class="flow-box highlight">عمليات <br><span style="font-size:0.9rem; color:#1a0f00; text-shadow:none;">(Processes)</span></div>
+                    <div class="flow-arrow"></div>
+                    <div class="flow-box">مخرجات <br><span style="font-size:0.9rem; color:var(--text-gray);">(Outputs)</span></div>
+                </div>
+                <p style="text-align: center; color: #fff; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">يضاف إليها: التغذية الراجعة (Feedback) والتحسين المستمر.</p>
+
+                <div class="info-box" style="border-right-color: var(--warning); background: rgba(202, 138, 4, 0.05);">
+                    <h3 style="color: var(--warning); margin-bottom: 1rem; font-weight:800; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">كيف يتحقق التميز في النظام (Excellence)؟</h3>
+                    <p>يتحقق التميز من خلال: كادر كفؤ ومحفز + خدمات نوعية + مواكبة التغيرات + استمرارية في الابتكار. ويرتكز على (الأمور الستة الصحيحة):</p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                        <span style="background: rgba(0,0,0,0.4); padding: 0.8rem; border-radius: 10px; font-weight: 700; border: 1px solid rgba(212, 175, 55, 0.2);">1. عمل الشيء الصحيح</span>
+                        <span style="background: rgba(0,0,0,0.4); padding: 0.8rem; border-radius: 10px; font-weight: 700; border: 1px solid rgba(212, 175, 55, 0.2);">2. بطريقة صحيحة</span>
+                        <span style="background: rgba(0,0,0,0.4); padding: 0.8rem; border-radius: 10px; font-weight: 700; border: 1px solid rgba(212, 175, 55, 0.2);">3. بالوقت الصحيح</span>
+                        <span style="background: rgba(0,0,0,0.4); padding: 0.8rem; border-radius: 10px; font-weight: 700; border: 1px solid rgba(212, 175, 55, 0.2);">4. بالمكان الصحيح</span>
+                        <span style="background: rgba(0,0,0,0.4); padding: 0.8rem; border-radius: 10px; font-weight: 700; border: 1px solid rgba(212, 175, 55, 0.2);">5. مع الناس الأصحاح</span>
+                        <span style="background: rgba(0,0,0,0.4); padding: 0.8rem; border-radius: 10px; font-weight: 700; border: 1px solid rgba(212, 175, 55, 0.2);">6. ابتغاء الهدف الصحيح</span>
+                    </div>
+                </div>
+
+                <h3 class="sub-heading">تحليل العمليات (Process Analysis):</h3>
+                <p>لتحسين أي نظام، يجب تحليل العمليات. <strong>العملية:</strong> هي العمل المطلوب لتحويل المدخلات لمخرجات. <strong>المهمة (Task):</strong> هي أصغر وحدة عمل داخل النشاط.</p>
+                <div class="alert-box">
+                    <strong style="color:var(--secondary);">تمرين تطبيقي (One Stop Shopping):</strong><br>
+                    في المؤسسات التقليدية قد يتطلب إنجاز المعاملة 33 يوماً ومروراً بـ 11 خطوة سكرتاريا وإدارية. النظام المتميز (الحكومة الإلكترونية المتكاملة) يحلل هذه العمليات ويدمجها، ليقلصها إلى 5 أيام و 4 خطوات فنية فقط ضمن "نافذة وقفة واحدة".
+                </div>
+            </section>
+
+            <!-- Section 3 -->
+            <section id="section-3" class="content-section">
+                <h2 class="section-title"><span class="icon">3</span> نمذجة وتحليل البيانات (Data Modeling)</h2>
+                <p>نمذجة البيانات هي عملية إنشاء تمثيل مرئي أو مخطط يوضح أنظمة جمع المعلومات وأنظمة الإدارة في المنظمة. يساعد هذا النموذج أصحاب المصلحة والمصممين في إنشاء رؤية موحدة للبيانات وكيفية تخزينها.</p>
+
+                <h3 class="sub-heading">مزايا نمذجة البيانات:</h3>
+                <ul>
+                    <li>تقليل الأخطاء التي تحدث في تطوير قواعد البيانات.</li>
+                    <li>تحقيق السرعة والكفاءة عند تصميم قواعد البيانات.</li>
+                    <li>تحقيق الاتساق في وثائق البيانات.</li>
+                    <li>تسهيل التواصل بين مهندسي البيانات وفرق ذكاء الأعمال.</li>
+                </ul>
+
+                <p>تتم النمذجة بخطوات تشمل: تحديد الهدف، اختيار الألوان المناسبة لطبيعة العمل، وتحديد الخطوط وتنظيم العناصر. من أبرز برامج التحليل والنمذجة: Excel, SPSS, Power BI.</p>
+
+                <h3 class="sub-heading">أشكال عرض البيانات (حالة تطبيقية: الظواهر الإجرامية):</h3>
+                <p>لن تكتمل عملية التحليل ما لم يتبعها تبويب وعرض للنتائج. نستخدم الرسوم البيانية التالية:</p>
+
+                <div class="chart-wrapper">
+                    <!-- Chart 1: Simple Bar -->
+                    <div class="chart-container">
+                        <div class="chart-title">الأعمدة البيانية البسيطة</div>
+                        <div class="bar-chart">
+                            <div class="bar-group"><div class="bar" style="height: 30%">200</div><div class="bar-label">الاحتيال</div></div>
+                            <div class="bar-group"><div class="bar" style="height: 60%">400</div><div class="bar-label">السرقة</div></div>
+                            <div class="bar-group"><div class="bar" style="height: 45%">300</div><div class="bar-label">تخريب</div></div>
+                            <div class="bar-group"><div class="bar" style="height: 90%">600</div><div class="bar-label">فيروسات</div></div>
+                        </div>
+                        <p style="text-align:center; font-size: 0.95rem; margin-top: 2.5rem; color: var(--text-gray); font-weight:600;">تستخدم لمقارنة نوع واحد من المتغيرات.</p>
+                    </div>
+
+                    <!-- Chart 2: Stacked Bar -->
+                    <div class="chart-container">
+                        <div class="chart-title">الأعمدة المجزأة / المتلاصقة</div>
+                        <div class="bar-chart">
+                            <div class="bar-group">
+                                <div style="width: 100%; height: 80%; display: flex; flex-direction: column; justify-content: flex-end;">
+                                    <div class="bar stack-top" style="height: 25%">إناث</div>
+                                    <div class="bar stack-bottom" style="height: 75%">ذكور</div>
+                                </div>
+                                <div class="bar-label">سرقة</div>
+                            </div>
+                            <div class="bar-group">
+                                <div style="width: 100%; height: 95%; display: flex; flex-direction: column; justify-content: flex-end;">
+                                    <div class="bar stack-top" style="height: 15%">إناث</div>
+                                    <div class="bar stack-bottom" style="height: 85%">ذكور</div>
+                                </div>
+                                <div class="bar-label">فيروسات</div>
+                            </div>
+                        </div>
+                        <p style="text-align:center; font-size: 0.95rem; margin-top: 2.5rem; color: var(--text-gray); font-weight:600;">تستخدم للمقارنة بين متغيرين (نوع الجريمة مقسم حسب الجنس).</p>
+                    </div>
+                </div>
+                
+                <p style="margin-top: 2rem; background: rgba(212, 175, 55, 0.1); padding: 1.5rem; border-radius: 10px; font-weight:700; border: 1px solid rgba(212, 175, 55, 0.2);">كما يتم استخدام <strong style="color:var(--primary);">المدرج التكراري</strong> للفئات المتصلة، و<strong style="color:var(--primary);">المضلع التكراري</strong> (نحصل عليه بتنصيف الأضلاع العلوية للمستطيلات ونصل بينها بقطع مستقيمة) و<strong style="color:var(--primary);">المنحنى التكراري</strong>.</p>
+            </section>
+
+            <!-- Section 4 -->
+            <section id="section-4" class="content-section">
+                <h2 class="section-title"><span class="icon">4</span> الذكاء الاصطناعي في التحليل والتصميم</h2>
+                <p>أصبح استخدام الذكاء الاصطناعي (AI) اتجاهاً حديثاً يسهم في تحسين جودة الأنظمة وتسريع عملية تطويرها عبر المجالات التالية:</p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+                    <div style="background: rgba(0,0,0,0.4); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid rgba(212, 175, 55, 0.2);">
+                        <h4 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 800;">1. تحليل متطلبات النظام</h4>
+                        <p style="font-size: 1rem; margin:0;">استخراج المتطلبات تلقائياً من الوثائق والمقابلات باستخدام معالجة اللغة الطبيعية (NLP).</p>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.4); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid rgba(212, 175, 55, 0.2);">
+                        <h4 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 800;">2. نمذجة النظام</h4>
+                        <p style="font-size: 1rem; margin:0;">إنشاء مخططات UML وتدفق البيانات تلقائياً وتحسين تصميم قواعد البيانات.</p>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.4); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid rgba(212, 175, 55, 0.2);">
+                        <h4 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 800;">3. دعم اتخاذ القرار</h4>
+                        <p style="font-size: 1rem; margin:0;">تحليل الأنظمة السابقة واقتراح أفضل الحلول التقنية والهندسية.</p>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.4); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid rgba(212, 175, 55, 0.2);">
+                        <h4 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 800;">4. أتمتة كتابة الكود</h4>
+                        <p style="font-size: 1rem; margin:0;">(Code Generation) تحويل مخططات التصميم إلى كود برمجي واكتشاف الأخطاء.</p>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.4); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid rgba(212, 175, 55, 0.2);">
+                        <h4 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 800;">5. اختبار النظام</h4>
+                        <p style="font-size: 1rem; margin:0;">(System Testing) إنشاء حالات اختبار تلقائية واكتشاف الثغرات.</p>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.4); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid rgba(212, 175, 55, 0.2);">
+                        <h4 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 800;">6. تحسين أداء النظام</h4>
+                        <p style="font-size: 1rem; margin:0;">التنبؤ بالاختناقات (Bottlenecks) واقتراح تحسينات البنية التقنية.</p>
+                    </div>
+                </div>
+
+                <div class="info-box" style="margin-top: 2.5rem;">
+                    <h3 class="sub-heading" style="margin-top:0;">أمثلة عملية تطبيقية:</h3>
+                    <ul style="margin-bottom:0;">
+                        <li><strong>نظام حجز مستشفى:</strong> يقوم الـ AI بتحليل النص واستخراج المتطلبات (تسجيل، حجز، إشعار).</li>
+                        <li><strong>نظام دفع إلكتروني (اختبار):</strong> يقوم الـ AI بإنشاء حالات اختبار مثل: إدخال رقم بطاقة خاطئ، أو انقطاع الإنترنت.</li>
+                        <li><strong>منصة تعليم إلكتروني (التنبؤ):</strong> يحلل أوقات الدخول ليتنبأ بزيادة الضغط فترة الامتحانات، ويوصي بزيادة السعة.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Section 5 -->
+            <section id="section-5" class="content-section">
+                <h2 class="section-title"><span class="icon">5</span> إدارة مشاريع نظم المعلومات</h2>
+                <p><strong>المشروع:</strong> مجموعة من الأنشطة المترابطة غير الروتينية، لها نقطة بداية ونهاية محددة بوضوح، يتم تنفيذها لتحقيق هدف/منتج فريد في إطار موازنة تقديرية.</p>
+
+                <div class="alert-box" style="text-align: center; border-right: none; border-bottom: 5px solid var(--secondary); background: rgba(0,0,0,0.4);">
+                    <h3 style="color: #fff; margin-bottom: 1.5rem; font-weight:800; text-shadow:0 2px 4px rgba(0,0,0,0.5);">المحددات الثلاثية للمشروع (Triple Constraints)</h3>
+                    <div style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+                        <span style="background: rgba(212, 175, 55, 0.15); color: var(--primary); padding: 1rem 2rem; border-radius: 30px; font-weight: 800; font-size: 1.2rem; border: 1px solid var(--primary); box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);">⏳ الوقت (Time)</span>
+                        <span style="background: rgba(21, 128, 61, 0.15); color: var(--success); padding: 1rem 2rem; border-radius: 30px; font-weight: 800; font-size: 1.2rem; border: 1px solid var(--success); box-shadow: 0 0 10px rgba(21, 128, 61, 0.2);">💰 التكاليف (Cost)</span>
+                        <span style="background: rgba(180, 83, 9, 0.15); color: var(--secondary); padding: 1rem 2rem; border-radius: 30px; font-weight: 800; font-size: 1.2rem; border: 1px solid var(--secondary); box-shadow: 0 0 10px rgba(180, 83, 9, 0.2);">🎯 نطاق العمل (Scope)</span>
+                    </div>
+                    <p style="font-size: 1rem; margin-top: 1.5rem; font-weight:700; color: var(--danger); text-shadow: 0 2px 4px rgba(0,0,0,0.5);">فشل المشروع يحدث عند: تجاوز التكلفة، أو تجاوز/نقص النطاق (ضعف الجودة)، أو التأخر في الزمن.</p>
+                </div>
+
+                <h3 class="sub-heading">دورة حياة المشروع (5 مراحل متسلسلة):</h3>
+                
+                <ol>
+                    <li>
+                        <strong>مرحلة إدراك فكرة المشروع:</strong> دراسة الحاجة وجدوى المشروع المبدئية. يستخدم هنا أسلوب <strong>شجرة المشاكل</strong> لتحليل الوضع.
+                        <div class="tree-container">
+                            <div class="tree-level tree-top">القمة / الأغصان (الآثار والانعكاسات) <br><span style="font-size:0.9rem; font-weight:600; opacity:0.9;">مثال: تأخر الركاب وإصاباتهم</span></div>
+                            <div class="tree-level tree-middle">الجذع (المشكلة المركزية الرئيسية) <br><span style="font-size:0.9rem; font-weight:600; opacity:0.9;">مثال: كثرة حوادث الحافلات</span></div>
+                            <div class="tree-level tree-bottom">الجذور (الأسباب الأساسية) <br><span style="font-size:0.9rem; font-weight:600; opacity:0.9;">مثال: غياب الصيانة، حافلات قديمة</span></div>
+                        </div>
+                    </li>
+                    <li>
+                        <strong>مرحلة تحديد المشروع:</strong> التخطيط، تحديد الموارد، وضع الموازنة، الجداول الزمنية (Microsoft Project). تطبيق مبدأ <strong style="color:var(--primary);">تجزئة نطاق العمل (WBS)</strong>، وتحديد <strong style="color:var(--primary);">أصحاب المصلحة (Stakeholders)</strong> كالمجتمع والجهات الحكومية.
+                    </li>
+                    <li>
+                        <strong>مرحلة التنفيذ:</strong> الرقابة على التنفيذ، رفع التقارير، تصميم نظم المتابعة، مقارنة المنفذ بالمخطط، واتخاذ الإجراءات التصحيحية.
+                    </li>
+                    <li>
+                        <strong>مرحلة التشغيل:</strong> تقديم الخدمة الفعلية، عمل التقييم المستمر، وقياس <strong>(الأثر والاستدامة)</strong> على المستفيدين.
+                    </li>
+                    <li>
+                        <strong>مرحلة نهاية المشروع:</strong> التصفية، تحويل الموارد، والاستفادة من الدروس.
+                    </li>
+                </ol>
+            </section>
+
+            <!-- Section 6 -->
+            <section id="section-6" class="content-section">
+                <h2 class="section-title"><span class="icon">6</span> التحليل الاستراتيجي: SWOT & PESTLE</h2>
+                
+                <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 300px; background: rgba(0,0,0,0.5); padding: 2.5rem; border-radius: var(--radius-lg); border: 1px solid rgba(212, 175, 55, 0.2);">
+                        <h3 style="margin-top:0; border-bottom: 2px dashed rgba(212, 175, 55, 0.3); padding-bottom: 1rem; color:var(--primary); font-weight:800; text-shadow:0 2px 4px rgba(0,0,0,0.5);">تحليل SWOT (البيئة المباشرة)</h3>
+                        <p style="font-size:0.95rem; color:var(--text-gray); margin-bottom: 1.5rem;">تقييم الجوانب الداخلية والخارجية:</p>
+                        <ul style="padding:0;">
+                            <li style="padding-right: 1.5rem;"><span style="color: var(--success); font-weight: 800;">جوانب القوة (Strengths):</span> داخلي (مثل: كفاءة المبرمجين).</li>
+                            <li style="padding-right: 1.5rem;"><span style="color: var(--danger); font-weight: 800;">جوانب الضعف (Weaknesses):</span> داخلي (مثل: أجهزة قديمة).</li>
+                            <li style="padding-right: 1.5rem;"><span style="color: var(--success); font-weight: 800;">الفرص (Opportunities):</span> خارجي (مثل: دعم حكومي).</li>
+                            <li style="padding-right: 1.5rem;"><span style="color: var(--danger); font-weight: 800;">التهديدات (Threats):</span> خارجي (مثل: هجمات سيبرانية متوقعة).</li>
+                        </ul>
+                    </div>
+
+                    <div style="flex: 1; min-width: 300px; background: rgba(0,0,0,0.5); padding: 2.5rem; border-radius: var(--radius-lg); border: 1px solid rgba(212, 175, 55, 0.2);">
+                        <h3 style="margin-top:0; border-bottom: 2px dashed rgba(212, 175, 55, 0.3); padding-bottom: 1rem; color:var(--secondary); font-weight:800; text-shadow:0 2px 4px rgba(0,0,0,0.5);">تحليل PESTLE (البيئة الكلية)</h3>
+                        <p style="font-size:0.95rem; color:var(--text-gray); margin-bottom: 1.5rem;">تأثير العوامل الماكرو-خارجية:</p>
+                        <ul style="padding:0; font-size: 0.95rem;">
+                            <li style="padding-right: 1.5rem;"><strong>(P) سياسية:</strong> قرارات حكومية، معاهدات.</li>
+                            <li style="padding-right: 1.5rem;"><strong>(E) اقتصادية:</strong> النمو الاقتصادي، التضخم.</li>
+                            <li style="padding-right: 1.5rem;"><strong>(S) اجتماعية:</strong> التغيير الثقافي، تقبل المجتمع للخدمة.</li>
+                            <li style="padding-right: 1.5rem;"><strong>(T) تقنية:</strong> التغيرات التكنولوجية والأبحاث.</li>
+                            <li style="padding-right: 1.5rem;"><strong>(L) قانونية:</strong> القوانين المحلية (الجرائم الإلكترونية).</li>
+                            <li style="padding-right: 1.5rem;"><strong>(E) بيئية:</strong> القوانين البيئية، الاستدامة.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quiz Section -->
+            <section id="quiz-section" class="content-section quiz-section" style="background: rgba(30, 20, 15, 0.85); border: 1px solid var(--primary); box-shadow: 0 0 40px rgba(212, 175, 55, 0.15);">
+                <h2 class="section-title" style="color: var(--primary); text-shadow:0 2px 4px rgba(0,0,0,0.5);"><span class="icon" style="background: linear-gradient(135deg, var(--secondary), var(--primary));">📖</span> التقييم الأكاديمي الشامل (30 سؤال)</h2>
+                <p style="color: var(--text-gray); margin-bottom: 2.5rem; font-size: 1.15rem; font-weight: 600;">يختبر هذا التقييم مدى فهمك المعماري للمقرر من خلال حالات دراسية تحاكي الواقع المهني (سيناريوهات).</p>
+
+                <div id="quiz-app">
+                    <div class="quiz-status">
+                        <span id="q-counter">السؤال 1 من 30</span>
+                        <span id="score-counter">إجابات صحيحة: 0</span>
+                    </div>
+
+                    <div id="q-text" class="question-text">جاري التحميل...</div>
+
+                    <div id="options-container" class="options-grid"></div>
+
+                    <div id="explanation-box" class="explanation-box"></div>
+
+                    <div style="text-align: left;">
+                        <button id="next-btn" class="btn-primary" style="display: none;">السؤال التالي <span>⇽</span></button>
+                    </div>
+                </div>
+
+                <div id="results-panel" class="results-panel">
+                    <h2 style="font-size: 2.5rem; color: #fff; margin-bottom: 2rem; text-shadow:0 2px 4px rgba(0,0,0,0.5);">نتيجة التقييم الأكاديمي</h2>
+                    <div class="score-display" id="final-score-text">0%</div>
+                    <p id="feedback-text" style="font-size: 1.4rem; font-weight: 800; margin-bottom: 2rem; text-shadow: 0 2px 4px rgba(0,0,0,0.5);"></p>
+                    <button onclick="location.reload()" class="btn-primary">إعادة الاختبار ↻</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Smooth Scrolling & Active State for Sidebar
+        const sections = document.querySelectorAll('.content-section');
+        const navLinks = document.querySelectorAll('.nav-link:not(.quiz-link)');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 150) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        const quizData = [
+            // 1. المفاهيم
+            { q: "في مستشفى حكومي، طُلب منك دراسة المشاكل التي تواجه الاستقبال وتحديد احتياجاتهم لتسريع العمل. أنت الآن تقوم بـ:", options: ["تصميم النظم", "تحليل النظم", "كتابة الكود", "التشغيل"], correct: 1, exp: "مرحلة فهم المشكلة، تحديد نقاط الضعف، وجمع المتطلبات تُعرف بـ (تحليل النظم)." },
+            { q: "بعد جلوسك مع موظفي الاستقبال، قمت بتحديد شكل الشاشات ونوع قاعدة البيانات المطلوبة لتخزين بيانات المرضى. هذا يمثل:", options: ["تحليل النظم", "تصميم النظم", "نمذجة البيانات الاستراتيجية", "التقييم المستمر"], correct: 1, exp: "تحويل المتطلبات إلى مخطط عملي لبناء الواجهات وقواعد البيانات يندرج تحت (تصميم النظم)." },
+            { q: "الهدف الجوهري من عملية تحليل وتصميم النظم قبل البدء ببرمجة أي تطبيق هو:", options: ["تقليل فشل المشاريع وضمان توافقها مع أهداف المؤسسة", "الاستغناء عن الموظفين", "زيادة التكاليف التشغيلية", "شراء معدات صيانة جديدة"], correct: 0, exp: "التخطيط السليم (التحليل والتصميم) يضمن كفاءة العمليات ويقلل نسبة الفشل والأخطاء التقنية المكلفة." },
+            
+            // 2. المكونات والعمليات والتميز
+            { q: "في نظام ضريبة الدخل، إدخال راتب الموظف في النظام يُعتبر:", options: ["تغذية راجعة", "مخرجات", "عمليات", "مدخلات"], correct: 3, exp: "البيانات الخام التي تدخل للنظام لتتم معالجتها تُسمى المدخلات." },
+            { q: "عند قيام النظام بضرب راتب الموظف بنسبة 10% واقتطاعها، هذه الخطوة تسمى:", options: ["مدخلات", "عمليات", "مخرجات", "أصحاب مصلحة"], correct: 1, exp: "المعالجة والاحتساب وتحويل البيانات تمثل (العمليات)." },
+            { q: "حسب المادة، لتحقيق 'التميز' (Excellence) في النظام، يجب تحقيق ستة أمور أساسية منها:", options: ["عمل الشيء الصحيح، بالطريقة الصحيحة، بالوقت والمكان الصحيحين", "استبعاد العنصر البشري تماماً", "تجاهل التغذية الراجعة", "تجاوز الموازنة لتحقيق الجودة"], correct: 0, exp: "التميز يتطلب: الشيء الصحيح، الطريقة، الوقت، المكان، الأشخاص، والهدف الصحيح." },
+            { q: "نجحت دائرة الأراضي في تقليص إجراءات نقل الملكية من 33 يوماً و11 خطوة بيروقراطية، إلى 5 أيام عبر 4 خطوات فنية رقمية فقط. هذا يمثل تطبيقاً لـ:", options: ["تحليل PESTLE", "تحليل العمليات (One Stop Shopping)", "المدرج التكراري", "الذكاء الاصطناعي التوليدي"], correct: 1, exp: "دمج وتقليص المهام وتوفير خدمة متكاملة يعبر عن تحليل العمليات للوصول إلى المؤسسات الذكية." },
+            
+            // 3. نمذجة البيانات
+            { q: "فائدة 'نمذجة البيانات' لفريق العمل تكمن في:", options: ["إلغاء الحاجة لمهندسي الشبكات", "تحقيق الاتساق، تقليل أخطاء قواعد البيانات، وتسهيل التواصل بين الفرق", "الاستغناء عن مرحلة التحليل الاستراتيجي", "إعداد خطط التسويق للبرنامج"], correct: 1, exp: "النموذج المرئي للبيانات يوحد الرؤية ويمنع الأخطاء أثناء تصميم قاعدة البيانات." },
+            { q: "إذا أردت عرض إحصائية تقارن بين 'عدد الجرائم السيبرانية' باختلاف أنواعها (سرقة، تخريب، احتيال) بشكل مباشر. الأداة المرئية الأنسب هي:", options: ["الأعمدة البيانية البسيطة", "شجرة المشاكل", "الأعمدة المتلاصقة/المجزأة", "مخطط WBS"], correct: 0, exp: "الأعمدة البيانية البسيطة هي الأفضل لمقارنة المتغيرات الأحادية المستقلة." },
+            { q: "مديرك طلب رسم بياني لنوع الجرائم، بحيث يوضح داخل كل عمود نسبة (الذكور والإناث) مرتكبي هذه الجريمة. ستستخدم:", options: ["المدرج التكراري", "الأعمدة المجزأة / المتلاصقة", "المنحنى التكراري", "الأعمدة البسيطة"], correct: 1, exp: "تُستخدم الأعمدة المجزأة لعرض ومقارنة متغيرين داخل نفس الفئة (نوع الجريمة مقسم حسب الجنس)." },
+            { q: "الشكل البياني الذي يتم رسمه بتنصيف الأضلاع العلوية للمستطيلات ووصلها بقطع مستقيمة هو:", options: ["الأعمدة البسيطة", "المدرج التكراري", "المضلع التكراري", "المخطط الدائري"], correct: 2, exp: "هذا هو التعريف الحرفي الإحصائي للمضلع التكراري في المادة العلمية." },
+
+            // 4. الذكاء الاصطناعي
+            { q: "قمت باستخدام تقنية (NLP) لتحليل آلاف التقييمات النصية للعملاء واستخراج الميزات التي يطلبونها في التطبيق. هذا تطبيق للذكاء الاصطناعي في مرحلة:", options: ["كتابة الكود", "تحليل متطلبات النظام", "اختبار النظام", "التنبؤ بالاختناقات"], correct: 1, exp: "معالجة اللغة الطبيعية لقراءة الوثائق والملاحظات واستخراج الاحتياجات هو ضمن مرحلة تحليل المتطلبات." },
+            { q: "نظام تعليمي حلل أوقات الذروة، وأعطى تحذيراً: 'الضغط سيزداد بنسبة 200% خلال أسبوع الامتحانات، يُنصح بزيادة سعة الخوادم'. يمثل هذا قدرة الـ AI على:", options: ["أتمتة كتابة الكود", "توليد حالات الاختبار التلقائية", "تحسين الأداء والتنبؤ بالاختناقات", "تصميم واجهة المستخدم"], correct: 2, exp: "تحليل البيانات السابقة للتنبؤ باحتياجات الخوادم المستقبلية (Bottlenecks) هو من مزايا تحسين الأداء." },
+            { q: "قام الـ AI بتغذية نظام الدفع ببيانات بطاقات وهمية، ومحاولة قطع الإنترنت أثناء عملية الدفع لاكتشاف أي خلل. هذا يندرج تحت:", options: ["اختبار النظام (System Testing)", "تحليل المتطلبات", "بناء قاعدة البيانات", "تحديد أصحاب المصلحة"], correct: 0, exp: "إنشاء سيناريوهات فشل وحالات اختبار تلقائية لاكتشاف الثغرات هو جوهر مرحلة اختبار النظام." },
+            { q: "توفير مخططات التصميم لأداة ذكاء اصطناعي لتقوم فوراً بتحويلها إلى برمجة فعلية (كود). هذه الميزة تسمى:", options: ["Code Generation (أتمتة كتابة الكود)", "System Analysis", "SWOT Analysis", "PESTLE Analysis"], correct: 0, exp: "أتمتة كتابة الكود (Code Generation) هي القدرة على توليد كود برمجي بناءً على المدخلات أو المخططات." },
+
+            // 5. إدارة المشاريع ودورة الحياة والمحددات
+            { q: "التعريف الصحيح للمشروع هو أنه:", options: ["عمليات روتينية متكررة يومياً بلا نهاية", "مجموعة أنشطة غير روتينية، لها بداية ونهاية وموازنة، لتحقيق هدف فريد", "نشاط يركز فقط على البرمجة", "خطة استراتيجية مفتوحة المدة"], correct: 1, exp: "المشروع يتميز بأنه مؤقت (له بداية ونهاية)، غير روتيني، ومقيد بموازنة." },
+            { q: "تأخر المبرمجون في تسليم النظام شهرين عن الموعد، مما اضطر الشركة لدفع رواتب إضافية. هذا يوضح العلاقة بين:", options: ["البيئة السياسية والاقتصادية", "مكونات النظام (المدخلات والمخرجات)", "المحددات الثلاثية (الوقت، التكلفة، النطاق)", "نقاط الضعف والقوة"], correct: 2, exp: "المثلث الذهبي للمشروع (المحددات الثلاثية) مترابط بقوة؛ خلل الوقت يؤدي لزيادة التكلفة." },
+            { q: "في مرحلة 'إدراك فكرة المشروع'، نستخدم 'شجرة المشاكل' لتحليل الوضع. 'تأخر الركاب وحدوث إصابات' في شجرة حادث الحافلة يمثل:", options: ["الجذور (الأسباب)", "الجذع (المشكلة المركزية)", "القمة / الأغصان (الآثار والانعكاسات)", "الحلول"], correct: 2, exp: "النتائج والتداعيات الناتجة عن المشكلة تُمثل دائماً في أعلى الشجرة (القمة/الأغصان)." },
+            { q: "في نفس الشجرة، 'غياب الصيانة الدورية وعدم كفاءة السائقين' يمثل:", options: ["الجذور (الأسباب)", "الجذع (المشكلة المركزية)", "القمة (الآثار)", "التغذية الراجعة"], correct: 0, exp: "المسببات الأساسية للمشكلة تكمن في الجذور." },
+            { q: "متى يتم تطبيق مبدأ (تجزئة نطاق العمل - WBS) لتحديد الموارد البشرية ووضع الموازنات وتصميم نظم المتابعة؟", options: ["مرحلة إدراك الفكرة", "مرحلة تحديد المشروع", "مرحلة التشغيل", "مرحلة التصفية"], correct: 1, exp: "مرحلة تحديد المشروع هي مرحلة التخطيط التفصيلي، وتشمل الموازنات، الموارد، وتجزئة العمل." },
+            { q: "مشروعك الآن قيد البرمجة الفعلية، وأنت كمدير تقوم بالمراقبة اليومية، وترفع التقارير، وتقارن ما تم إنجازه بالجدول الزمني المخطط لتصحيح الأخطاء. أنت في مرحلة:", options: ["التحديد", "التنفيذ", "إدراك الفكرة", "التشغيل"], correct: 1, exp: "المراقبة والمقارنة واتخاذ الإجراءات التصحيحية هي مسؤوليات مرحلة (التنفيذ)." },
+            { q: "تم تسليم التطبيق للجمهور. بعد 3 أشهر، قمت بجمع بيانات لمعرفة مدى تحقق الأهداف وانعكاساته الحقيقية على المستخدمين. هذا (قياس الأثر والاستدامة) يتم في مرحلة:", options: ["نهاية المشروع", "تحديد المشروع", "تشغيل المشروع", "التحليل الاستراتيجي"], correct: 2, exp: "مرحلة التشغيل هي التي يتم فيها تقديم الخدمة فعلياً وقياس أثرها على أرض الواقع." },
+            { q: "أثناء بناء نظام لمستشفى، قمت بحصر: الأطباء، المرضى، وزارة الصحة، والشركة المبرمجة. جميع هؤلاء يُطلق عليهم في إدارة المشاريع مصطلح:", options: ["المنافسون (التهديدات)", "أصحاب المصلحة (Stakeholders / الجهات المعنية)", "مديرو المشروع", "المدخلات"], correct: 1, exp: "أي شخص أو جهة يؤثر أو يتأثر بالمشروع هو من أصحاب المصلحة." },
+
+            // 6. التحليل الاستراتيجي PESTLE & SWOT
+            { q: "أثناء تطويرك لتطبيق توصيل، اكتشفت أن 'فريق البرمجة لديك يفتقر للخبرة في تقنية الـ GPS'. ضمن تحليل SWOT، هذا يُصنف:", options: ["تهديد (Threat)", "فرصة (Opportunity)", "نقطة قوة (Strength)", "نقطة ضعف (Weakness)"], correct: 3, exp: "نقص الخبرة هو خلل داخلي في منظمتك يمكنك معالجته، لذا هو (نقطة ضعف)." },
+            { q: "ضمن تحليل SWOT لشركة تكسي محلية تطور تطبيقها الخاص، تبين أن 'شركة UBER العالمية ستدخل السوق المحلي قريباً'. يُصنف هذا كـ:", options: ["نقطة ضعف", "تهديد (Threat)", "فرصة", "نقطة قوة"], correct: 1, exp: "المنافسة الخارجية القادمة هي عامل خارجي سلبي خارج سيطرتك المباشرة، ويمثل (تهديداً)." },
+            { q: "قررت وزارة البيئة حظر التعاملات الورقية. كشركة برمجيات، تطويرك لنظام 'أرشفة إلكترونية' لبيعه للوزارة يمثل في تحليل SWOT:", options: ["تهديداً", "نقطة ضعف", "فرصة (Opportunity)", "نقطة قوة"], correct: 2, exp: "القوانين التي تفتح لك أسواقاً جديدة هي عوامل خارجية إيجابية (فرص)." },
+            { q: "قانون حظر التعاملات الورقية الصادر عن الحكومة الذي ذكرناه في السؤال السابق، يُصنف في تحليل (PESTLE) كعامل:", options: ["اقتصادي (E)", "قانوني (L) / سياسي (P) / بيئي (E)", "تقني (T)", "اجتماعي (S)"], correct: 1, exp: "التشريعات الحكومية تتقاطع بين السياسي، القانوني، وإذا خصت البيئة فهي بيئية ضمن نموذج PESTLE." },
+            { q: "شركة أجنبية أرادت إطلاق تطبيق مالي في دولة ما، لكنها واجهت رفضاً لأن 'عادات وثقافة المجتمع' لا تثق بالبنوك الإلكترونية وتفضل الكاش. في PESTLE، هذا عامل:", options: ["اجتماعي (Social)", "تقني (Technological)", "سياسي (Political)", "بيئي (Environmental)"], correct: 0, exp: "الثقافة، التكوين الديموغرافي، وعادات المجتمع تصنف كعوامل اجتماعية." },
+            { q: "استخدام برنامج Microsoft Project في إدارة المشاريع يفيد تحديداً في مرحلة:", options: ["التشغيل وقياس الأثر", "مرحلة إدراك الفكرة", "مرحلة التحديد (لوضع الجداول الزمنية ومتابعة الإنجاز)", "تحليل PESTLE الماكرو"], correct: 2, exp: "البرنامج يُستخدم لجدولة المهام الزمنية ومراقبة الإنجاز، وهذا يخطط له في مرحلة التحديد ويراقب في التنفيذ." },
+            { q: "سؤال شامل: إذا تجاهلت مرحلة 'تحليل النظام' وقفزت مباشرة لـ 'التصميم وكتابة الكود'، ما هي النتيجة الحتمية حسب المقرر؟", options: ["نظام سريع ومتميز", "نظام لا يلبي متطلبات المستخدمين (عمل الشيء غير الصحيح)", "توفير التكاليف والموازنة", "تحسين الأثر والاستدامة"], correct: 1, exp: "التحليل يحدد (ماذا نريد). تخطيه يعني أنك ستبني نظاماً برمجياً قد يكون ممتازاً ولكنه يحل المشكلة الخطأ." }
+        ];
+
+        let currentQ = 0;
+        let userScore = 0;
+        let isAnswered = false;
+
+        const elQText = document.getElementById('q-text');
+        const elOptions = document.getElementById('options-container');
+        const elNextBtn = document.getElementById('next-btn');
+        const elExpBox = document.getElementById('explanation-box');
+        const elCounter = document.getElementById('q-counter');
+        const elScore = document.getElementById('score-counter');
+
+        function initQuiz() {
+            isAnswered = false;
+            elExpBox.style.display = 'none';
+            elExpBox.style.animation = 'none'; // reset animation
+            elNextBtn.style.display = 'none';
+            
+            const q = quizData[currentQ];
+            elQText.innerText = q.q;
+            elCounter.innerText = `السؤال ${currentQ + 1} من ${quizData.length}`;
+            
+            elOptions.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx, btn);
+                elOptions.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx, clickedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+            
+            const q = quizData[currentQ];
+            const allBtns = elOptions.children;
+
+            for (let i = 0; i < allBtns.length; i++) {
+                allBtns[i].disabled = true;
+                if (i === q.correct) {
+                    allBtns[i].classList.add('correct');
+                }
+            }
+
+            if (selectedIdx === q.correct) {
+                userScore++;
+                elScore.innerText = `إجابات صحيحة: ${userScore}`;
+            } else {
+                clickedBtn.classList.add('incorrect');
+            }
+
+            elExpBox.innerHTML = `<strong style="color: var(--primary);">التفسير الأكاديمي:</strong> <br> ${q.exp}`;
+            elExpBox.style.display = 'block';
+            elExpBox.style.animation = 'slideIn 0.4s ease forwards';
+
+            if (currentQ < quizData.length - 1) {
+                elNextBtn.innerHTML = "السؤال التالي <span>⇽</span>";
+                elNextBtn.style.display = 'inline-flex';
+                elNextBtn.onclick = () => {
+                    currentQ++;
+                    initQuiz();
+                };
+            } else {
+                elNextBtn.innerHTML = "إنهاء وعرض النتيجة <span>🎯</span>";
+                elNextBtn.style.display = 'inline-flex';
+                elNextBtn.onclick = showFinalScore;
+            }
+        }
+
+        function showFinalScore() {
+            document.getElementById('quiz-app').style.display = 'none';
+            const resPanel = document.getElementById('results-panel');
+            resPanel.style.display = 'block';
+            
+            const perc = Math.round((userScore / quizData.length) * 100);
+            const scoreCircle = document.getElementById('final-score-text');
+            const feedback = document.getElementById('feedback-text');
+            
+            scoreCircle.innerText = `${perc}%`;
+            
+            if (perc >= 90) {
+                feedback.innerText = "🌟 أداء استثنائي وإبداعي! فهمك لمبادئ النظم يضاهي المحللين المحترفين.";
+                scoreCircle.style.color = "var(--primary)";
+                scoreCircle.style.borderColor = "var(--primary)";
+                scoreCircle.style.boxShadow = "0 0 40px var(--primary), inset 0 0 20px var(--primary)";
+                feedback.style.color = "var(--primary)";
+            } else if (perc >= 70) {
+                feedback.innerText = "✨ مستوى متقدم ورائع! استيعابك شامل وتستطيع تطبيق المفاهيم بنجاح.";
+                scoreCircle.style.color = "var(--secondary)";
+                scoreCircle.style.borderColor = "var(--secondary)";
+                scoreCircle.style.boxShadow = "0 0 40px var(--secondary), inset 0 0 20px var(--secondary)";
+                feedback.style.color = "var(--secondary)";
+            } else {
+                feedback.innerText = "💡 نتيجة جيدة، لكنك بحاجة لمراجعة المادة الأكاديمية والتركيز على الروابط بين مراحل التحليل ودورة حياة المشروع.";
+                scoreCircle.style.color = "var(--danger)";
+                scoreCircle.style.borderColor = "var(--danger)";
+                scoreCircle.style.boxShadow = "0 0 40px var(--danger), inset 0 0 20px var(--danger)";
+                feedback.style.color = "var(--danger)";
+            }
+        }
+
+        initQuiz();
+    </script>
+</body>
+</html>
