@@ -16,9 +16,9 @@
             --danger: #7f1d1d; /* Dark Red */
             
             /* Glassmorphism Backgrounds (Warm Sepia/Dark) */
-            --card-bg: rgba(20, 15, 10, 0.35); /* Reduced opacity */
-            --card-border: rgba(212, 175, 55, 0.25);
-            --glass-blur: blur(8px); /* less blur to see the book better */
+            --card-bg: rgba(30, 20, 15, 0.75);
+            --card-border: rgba(212, 175, 55, 0.15);
+            --glass-blur: blur(12px);
             
             /* Text Colors */
             --text-dark: #fef3c7; /* Parchment white */
@@ -48,18 +48,16 @@
         .scenic-background {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
-            /* Book Only */
-            background: url('https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat fixed;
+            /* Static Old Book with writings */
+            background: url('https://images.unsplash.com/photo-1455390582262-044cdead27d8?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat fixed;
             z-index: -3;
         }
 
         .dark-overlay {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
-            /* Lighter overlay to let the book show */
-            background: linear-gradient(to bottom, rgba(20, 15, 10, 0.2), rgba(10, 5, 2, 0.5));
+            background: linear-gradient(to bottom, rgba(40, 25, 15, 0.8), rgba(15, 10, 5, 0.95));
             z-index: -2;
-            pointer-events: none;
         }
 
         /* =========================================
@@ -253,19 +251,33 @@
             filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
         }
 
+        /* Compare Flow (Desired vs Undesired) */
+        .compare-flow-wrapper {
+            display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 2rem;
+        }
+        .compare-box {
+            flex: 1; min-width: 300px; padding: 2rem; border-radius: var(--radius-lg);
+            background: rgba(0,0,0,0.4); display: flex; flex-direction: column; justify-content: center;
+        }
+        .compare-box.undesired { border: 1px dashed var(--danger); box-shadow: inset 0 0 20px rgba(127, 29, 29, 0.2); }
+        .compare-box.desired { border: 1px dashed var(--success); box-shadow: inset 0 0 20px rgba(21, 128, 61, 0.2); }
+        
+        .svg-flow { width: 100%; height: 120px; overflow: visible; }
+
         /* Charts Styling */
-        .chart-wrapper { display: flex; gap: 2rem; margin-top: 2.5rem; }
+        .chart-wrapper { display: flex; gap: 2rem; margin-top: 2.5rem; flex-wrap: wrap; }
 
         .chart-container {
-            flex: 1; background: rgba(0,0,0,0.4); padding: 2rem;
+            flex: 1; min-width: 300px; background: rgba(0,0,0,0.4); padding: 2rem;
             border-radius: var(--radius-lg); border: 1px dashed rgba(212, 175, 55, 0.3);
         }
 
         .chart-title { text-align: center; margin-bottom: 2rem; font-weight: 800; color: var(--primary); }
 
         .bar-chart {
-            display: flex; align-items: flex-end; height: 250px;
-            border-bottom: 2px solid rgba(212, 175, 55, 0.4); padding: 1rem 1rem 0; gap: 20px;
+            display: flex; align-items: flex-end; height: 250px; position: relative;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.4); border-left: 2px solid rgba(212, 175, 55, 0.4); 
+            padding: 1rem 1rem 0; gap: 20px;
         }
 
         .bar-group {
@@ -273,22 +285,48 @@
             justify-content: flex-end; height: 100%; position: relative;
         }
 
+        /* Standard Bar */
         .bar {
             width: 100%; background: linear-gradient(to top, rgba(180, 83, 9, 0.5), var(--primary));
             border-radius: 8px 8px 0 0; display: flex; align-items: flex-start; justify-content: center;
             color: #1a0f00; font-size: 0.85rem; font-weight: 800; padding-top: 10px;
             transition: all 0.4s; box-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
-        
         .bar:hover { filter: brightness(1.2); transform: scaleY(1.02); }
 
+        /* Stacked Bar */
         .bar.stack-top { background: linear-gradient(to top, rgba(153, 27, 27, 0.5), var(--accent)); border-radius: 8px 8px 0 0; color: #fff;}
         .bar.stack-bottom { background: linear-gradient(to top, rgba(180, 83, 9, 0.5), var(--secondary)); border-radius: 0; color: #fff;}
         
+        /* Histogram (Touching Bars) */
+        .histogram-chart .bar-group { padding: 0; gap: 0; margin: 0; }
+        .histogram-chart .bar { border-radius: 0; border: 1px solid rgba(0,0,0,0.5); width: 100%; margin: 0; }
+        
         .bar-label {
             position: absolute; bottom: -35px; width: 100%;
-            text-align: center; font-size: 0.9rem; font-weight: 700; color: #d6d3d1;
+            text-align: center; font-size: 0.8rem; font-weight: 700; color: #d6d3d1;
         }
+
+        /* SVG Line Charts Container */
+        .svg-chart-container {
+            width: 100%; height: 250px; position: relative;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.4); border-left: 2px solid rgba(212, 175, 55, 0.4);
+        }
+
+        /* Pie Chart Container */
+        .pie-chart {
+            width: 180px; height: 180px; border-radius: 50%;
+            background: conic-gradient(
+                var(--primary) 0% 35%, 
+                var(--secondary) 35% 65%, 
+                var(--accent) 65% 85%, 
+                var(--success) 85% 100%
+            );
+            margin: 0 auto; border: 4px solid rgba(0,0,0,0.5); box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .pie-legend { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-top: 2rem; }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--text-gray); }
+        .legend-color { width: 14px; height: 14px; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
 
         /* Problem Tree */
         .tree-container {
@@ -407,37 +445,12 @@
             .sidebar { 
                 position: relative; width: 100%; height: auto; 
                 top: 0; right: 0; bottom: 0; border-radius: 0;
-                padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.7); 
-                z-index: 20; border-bottom: 2px solid rgba(212, 175, 55, 0.5);
-                margin-bottom: 1rem;
+                padding: 2rem; box-shadow: none; border-bottom: 1px solid rgba(212, 175, 55, 0.3);
             }
-            .sidebar-header { margin-bottom: 1rem; padding-bottom: 1rem; }
-            .nav-menu { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-            .nav-item { margin-bottom: 0; flex: 1 1 48%; }
-            .nav-link { padding: 0.8rem; font-size: 0.95rem; text-align: center; justify-content: center; }
-            .main-content { margin-right: 0; padding: 1rem; }
-            .chart-wrapper { flex-direction: column; }
-            .flow-diagram { flex-direction: column; gap: 0.5rem; }
-            .flow-arrow { width: 4px; height: 25px; background: linear-gradient(to bottom, var(--primary), var(--secondary)); }
-            .flow-arrow::after { left: -4px; top: auto; bottom: -2px; border-top: 10px solid var(--secondary); border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: none;}
-        }
-
-        @media (max-width: 768px) {
-            body { font-size: 15px; }
-            .content-section { padding: 1.5rem; margin-bottom: 1.5rem; border-radius: 12px; }
-            .section-title { font-size: 1.5rem; flex-direction: column; text-align: center; gap: 0.8rem; margin-bottom: 1.5rem;}
-            .section-title span.icon { width: 45px; height: 45px; font-size: 1.3rem; }
-            .sub-heading { font-size: 1.2rem; }
-            .info-box, .alert-box { padding: 1.2rem; margin: 1.5rem 0; font-size: 0.95rem;}
-            .question-text { font-size: 1.2rem; margin-bottom: 1.5rem; }
-            .btn-option { padding: 1rem; font-size: 1rem; }
-            .score-display { width: 140px; height: 140px; font-size: 2.5rem; border-width: 5px; }
-            .tree-level { padding: 1rem; width: 100% !important; font-size: 0.95rem; }
-            .nav-item { flex: 1 1 100%; }
-            .bar-chart { height: 180px; gap: 8px; }
-            .flow-box { padding: 1rem 1.5rem; font-size: 1rem; }
-            .btn-primary { padding: 1rem 2rem; font-size: 1.1rem; width: 100%; justify-content: center;}
-            .quiz-status { flex-direction: column; gap: 1rem; text-align: center; }
+            .main-content { margin-right: 0; padding: 2rem 1.5rem; }
+            .flow-diagram { flex-direction: column; }
+            .flow-arrow { width: 4px; height: 30px; background: linear-gradient(to bottom, var(--primary), var(--secondary)); }
+            .flow-arrow::after { left: -6px; top: auto; bottom: -2px; border-top: 12px solid var(--secondary); border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: none;}
         }
     </style>
 </head>
@@ -534,18 +547,71 @@
                     </div>
                 </div>
 
-                <h3 class="sub-heading">تحليل العمليات (Process Analysis):</h3>
-                <p>لتحسين أي نظام، يجب تحليل العمليات. <strong>العملية:</strong> هي العمل المطلوب لتحويل المدخلات لمخرجات. <strong>المهمة (Task):</strong> هي أصغر وحدة عمل داخل النشاط.</p>
-                <div class="alert-box">
+                <h3 class="sub-heading">تحليل العمليات المرتبطة بالنظام:</h3>
+                <p><strong>العملية (Process):</strong> هو العمل المطلوب لتحويل أحد المدخلات إلى مخرجات.<br>
+                   <strong>الأنشطة (Activities):</strong> يمكن تقسيم العملية إلى عدة مكونات تسمى أنشطة.<br>
+                   <strong>المهام (Tasks):</strong> المهمة هي أصغر وحدة عمل (خطوة داخل العملية) مثل ملء النماذج أو تحضير التقارير.
+                </p>
+
+                <p style="margin-top:1.5rem; color:var(--primary); font-weight:bold;">أسئلة قبل البدء بتحديد مجال العملية:</p>
+                <ul>
+                    <li>ما هو محتوى العملية والأنشطة الرئيسية داخلها؟</li>
+                    <li>ما هي المدخلات والمخرجات الخارجية؟</li>
+                    <li>من هم موردي المدخلات والعملاء الخارجيون؟</li>
+                </ul>
+
+                <h3 class="sub-heading">مستوى العملية (المقارنة بين الأوضاع):</h3>
+                <p>لتوضيح أهمية التحليل، نقارن بين العمليات التقليدية والعمليات المطورة (One Stop Shopping) عبر الرسم البياني التالي:</p>
+                
+                <div class="compare-flow-wrapper">
+                    <!-- Undesired Flow -->
+                    <div class="compare-box undesired">
+                        <h4 style="color:var(--danger); text-align:center; margin-bottom:1.5rem; font-size:1.2rem;">الوضع غير المرغوب (لا يحقق الرضا)</h4>
+                        <p style="text-align:center; font-size:0.9rem; color:#d6d3d1;">عمليات إدارية بيروقراطية معقدة ومكررة وعشوائية.</p>
+                        <div class="svg-flow">
+                            <svg viewBox="0 0 300 120" style="width:100%; height:100%;">
+                                <!-- Messy paths -->
+                                <path d="M20,60 Q60,10 100,60 T180,60 Q230,110 280,60" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="5,5"/>
+                                <path d="M100,60 Q140,20 180,60 L180,90 L100,90 Z" fill="none" stroke="var(--danger)" stroke-width="1" opacity="0.5"/>
+                                <!-- Nodes -->
+                                <circle cx="20" cy="60" r="8" fill="var(--danger)" />
+                                <rect x="92" y="52" width="16" height="16" fill="var(--danger)" />
+                                <polygon points="180,50 190,60 180,70 170,60" fill="var(--danger)" />
+                                <circle cx="100" cy="90" r="6" fill="var(--danger)" opacity="0.7"/>
+                                <circle cx="180" cy="90" r="6" fill="var(--danger)" opacity="0.7"/>
+                                <polygon points="280,52 290,60 280,68" fill="var(--danger)" /> <!-- Arrow head -->
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Desired Flow -->
+                    <div class="compare-box desired">
+                        <h4 style="color:var(--success); text-align:center; margin-bottom:1.5rem; font-size:1.2rem;">الوضع المرغوب (يحقق الرضا)</h4>
+                        <p style="text-align:center; font-size:0.9rem; color:#d6d3d1;">عمليات فنية رقمية سلسة، مباشرة ومختصرة.</p>
+                        <div class="svg-flow">
+                            <svg viewBox="0 0 300 120" style="width:100%; height:100%;">
+                                <!-- Straight path -->
+                                <line x1="20" y1="60" x2="280" y2="60" stroke="var(--success)" stroke-width="4" />
+                                <!-- Nodes in a straight line -->
+                                <circle cx="20" cy="60" r="8" fill="var(--success)" />
+                                <rect x="92" y="52" width="16" height="16" fill="var(--success)" />
+                                <polygon points="180,50 190,60 180,70 170,60" fill="var(--success)" />
+                                <polygon points="280,52 290,60 280,68" fill="var(--success)" /> <!-- Arrow head -->
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert-box" style="margin-top:2rem;">
                     <strong style="color:var(--secondary);">تمرين تطبيقي (One Stop Shopping):</strong><br>
-                    في المؤسسات التقليدية قد يتطلب إنجاز المعاملة 33 يوماً ومروراً بـ 11 خطوة سكرتاريا وإدارية. النظام المتميز (الحكومة الإلكترونية المتكاملة) يحلل هذه العمليات ويدمجها، ليقلصها إلى 5 أيام و 4 خطوات فنية فقط ضمن "نافذة وقفة واحدة".
+                    في المؤسسات التقليدية قد يتطلب إنجاز المعاملة 33 يوماً ومروراً بـ 11 خطوة سكرتاريا وإدارية. النظام المتميز يحلل هذه العمليات ويدمجها، ليقلصها إلى 5 أيام و 4 خطوات فنية فقط عبر نافذة وقفة واحدة.
                 </div>
             </section>
 
             <!-- Section 3 -->
             <section id="section-3" class="content-section">
                 <h2 class="section-title"><span class="icon">3</span> نمذجة وتحليل البيانات (Data Modeling)</h2>
-                <p>نمذجة البيانات هي عملية إنشاء تمثيل مرئي أو مخطط يوضح أنظمة جمع المعلومات وأنظمة الإدارة في المنظمة. يساعد هذا النموذج أصحاب المصلحة والمصممين في إنشاء رؤية موحدة للبيانات وكيفية تخزينها.</p>
+                <p>نمذجة البيانات هي عملية إنشاء تمثيل مرئي أو مخطط يوضح أنظمة جمع المعلومات وأنظمة الإدارة في المنظمة. يساعد في إنشاء رؤية موحدة للبيانات وكيفية تخزينها، وتقليل الأخطاء عند تصميم قواعد البيانات.</p>
 
                 <h3 class="sub-heading">مزايا نمذجة البيانات:</h3>
                 <ul>
@@ -558,24 +624,24 @@
                 <p>تتم النمذجة بخطوات تشمل: تحديد الهدف، اختيار الألوان المناسبة لطبيعة العمل، وتحديد الخطوط وتنظيم العناصر. من أبرز برامج التحليل والنمذجة: Excel, SPSS, Power BI.</p>
 
                 <h3 class="sub-heading">أشكال عرض البيانات (حالة تطبيقية: الظواهر الإجرامية):</h3>
-                <p>لن تكتمل عملية التحليل ما لم يتبعها تبويب وعرض للنتائج. نستخدم الرسوم البيانية التالية:</p>
+                <p>لن تكتمل عملية التحليل ما لم يتبعها تبويب وعرض. نستخدم الرسوم البيانية التالية كأمثلة :</p>
 
                 <div class="chart-wrapper">
-                    <!-- Chart 1: Simple Bar -->
+                    <!-- 1. Simple Bar Chart -->
                     <div class="chart-container">
-                        <div class="chart-title">الأعمدة البيانية البسيطة</div>
+                        <div class="chart-title">1. الأعمدة البيانية البسيطة</div>
                         <div class="bar-chart">
                             <div class="bar-group"><div class="bar" style="height: 30%">200</div><div class="bar-label">الاحتيال</div></div>
                             <div class="bar-group"><div class="bar" style="height: 60%">400</div><div class="bar-label">السرقة</div></div>
                             <div class="bar-group"><div class="bar" style="height: 45%">300</div><div class="bar-label">تخريب</div></div>
                             <div class="bar-group"><div class="bar" style="height: 90%">600</div><div class="bar-label">فيروسات</div></div>
                         </div>
-                        <p style="text-align:center; font-size: 0.95rem; margin-top: 2.5rem; color: var(--text-gray); font-weight:600;">تستخدم لمقارنة نوع واحد من المتغيرات.</p>
+                        <p style="text-align:center; font-size: 0.85rem; margin-top: 2.5rem; color: var(--text-gray);">تستخدم لمقارنة متغير واحد مستقل.</p>
                     </div>
 
-                    <!-- Chart 2: Stacked Bar -->
+                    <!-- 2. Stacked Bar Chart -->
                     <div class="chart-container">
-                        <div class="chart-title">الأعمدة المجزأة / المتلاصقة</div>
+                        <div class="chart-title">2. الأعمدة المجزأة / المتلاصقة</div>
                         <div class="bar-chart">
                             <div class="bar-group">
                                 <div style="width: 100%; height: 80%; display: flex; flex-direction: column; justify-content: flex-end;">
@@ -592,11 +658,54 @@
                                 <div class="bar-label">فيروسات</div>
                             </div>
                         </div>
-                        <p style="text-align:center; font-size: 0.95rem; margin-top: 2.5rem; color: var(--text-gray); font-weight:600;">تستخدم للمقارنة بين متغيرين (نوع الجريمة مقسم حسب الجنس).</p>
+                        <p style="text-align:center; font-size: 0.85rem; margin-top: 2.5rem; color: var(--text-gray);">تستخدم للمقارنة بين متغيرين معاً.</p>
+                    </div>
+
+                    <!-- 3. Histogram -->
+                    <div class="chart-container">
+                        <div class="chart-title">3. المدرج التكراري (Histogram)</div>
+                        <div class="bar-chart histogram-chart">
+                            <div class="bar-group"><div class="bar" style="height: 20%; background: #0284c7;"></div><div class="bar-label" style="text-align:left;">34.5</div></div>
+                            <div class="bar-group"><div class="bar" style="height: 85%; background: #9333ea;"></div><div class="bar-label" style="text-align:left;">39.5</div></div>
+                            <div class="bar-group"><div class="bar" style="height: 55%; background: #65a30d;"></div><div class="bar-label" style="text-align:left;">44.5</div></div>
+                            <div class="bar-group"><div class="bar" style="height: 40%; background: #ea580c;"></div><div class="bar-label" style="text-align:left;">49.5</div></div>
+                        </div>
+                        <p style="text-align:center; font-size: 0.85rem; margin-top: 2.5rem; color: var(--text-gray);">يستخدم لتمثيل البيانات ذات الفئات المتصلة.</p>
+                    </div>
+
+                    <!-- 4 & 5. Line Charts (Simple Curve & Polygon) -->
+                    <div class="chart-container">
+                        <div class="chart-title">4. المضلع والمنحنى التكراري</div>
+                        <div class="svg-chart-container">
+                            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%; height:100%; overflow:visible;">
+                                <!-- Grid Lines -->
+                                <line x1="0" y1="20" x2="100" y2="20" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+                                <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+                                <!-- Polygon Line -->
+                                <polyline points="0,100 20,60 40,10 60,30 80,70 100,100" fill="none" stroke="var(--primary)" stroke-width="2" />
+                                <!-- Points -->
+                                <circle cx="20" cy="60" r="2" fill="var(--secondary)" />
+                                <circle cx="40" cy="10" r="2" fill="var(--secondary)" />
+                                <circle cx="60" cy="30" r="2" fill="var(--secondary)" />
+                                <circle cx="80" cy="70" r="2" fill="var(--secondary)" />
+                            </svg>
+                        </div>
+                        <p style="text-align:center; font-size: 0.85rem; margin-top: 1rem; color: var(--text-gray);">نحصل على المضلع التكراري بتنصيف الأضلاع العلوية للمستطيلات ووصلها بقطع مستقيمة.</p>
+                    </div>
+
+                    <!-- 6. Pie Chart -->
+                    <div class="chart-container">
+                        <div class="chart-title">5. المخطط الدائري (Pie Chart)</div>
+                        <div class="pie-chart"></div>
+                        <div class="pie-legend">
+                            <div class="legend-item"><div class="legend-color" style="background: var(--primary);"></div> الاحتيال</div>
+                            <div class="legend-item"><div class="legend-color" style="background: var(--secondary);"></div> السرقة</div>
+                            <div class="legend-item"><div class="legend-color" style="background: var(--accent);"></div> تخريب</div>
+                            <div class="legend-item"><div class="legend-color" style="background: var(--success);"></div> فيروسات</div>
+                        </div>
+                        <p style="text-align:center; font-size: 0.85rem; margin-top: 1rem; color: var(--text-gray);">يستخدم لتوضيح النسب المئوية لأجزاء من كل (مثل نسبة كل جريمة من إجمالي الجرائم).</p>
                     </div>
                 </div>
-                
-                <p style="margin-top: 2rem; background: rgba(212, 175, 55, 0.1); padding: 1.5rem; border-radius: 10px; font-weight:700; border: 1px solid rgba(212, 175, 55, 0.2);">كما يتم استخدام <strong style="color:var(--primary);">المدرج التكراري</strong> للفئات المتصلة، و<strong style="color:var(--primary);">المضلع التكراري</strong> (نحصل عليه بتنصيف الأضلاع العلوية للمستطيلات ونصل بينها بقطع مستقيمة) و<strong style="color:var(--primary);">المنحنى التكراري</strong>.</p>
             </section>
 
             <!-- Section 4 -->
@@ -632,19 +741,38 @@
                 </div>
 
                 <div class="info-box" style="margin-top: 2.5rem;">
-                    <h3 class="sub-heading" style="margin-top:0;">أمثلة عملية تطبيقية:</h3>
-                    <ul style="margin-bottom:0;">
-                        <li><strong>نظام حجز مستشفى:</strong> يقوم الـ AI بتحليل النص واستخراج المتطلبات (تسجيل، حجز، إشعار).</li>
-                        <li><strong>نظام دفع إلكتروني (اختبار):</strong> يقوم الـ AI بإنشاء حالات اختبار مثل: إدخال رقم بطاقة خاطئ، أو انقطاع الإنترنت.</li>
-                        <li><strong>منصة تعليم إلكتروني (التنبؤ):</strong> يحلل أوقات الدخول ليتنبأ بزيادة الضغط فترة الامتحانات، ويوصي بزيادة السعة.</li>
-                    </ul>
+                    <h3 class="sub-heading" style="margin-top:0;">فوائد وتحديات استخدام الذكاء الاصطناعي:</h3>
+                    <div style="display:flex; gap: 2rem; flex-wrap:wrap;">
+                        <div style="flex:1;">
+                            <strong style="color:var(--success);">الفوائد:</strong>
+                            <ul style="margin-top:0.5rem;">
+                                <li>تقليل الوقت والتكلفة.</li>
+                                <li>تحسين دقة تحليل المتطلبات وجودة النظام.</li>
+                                <li>تقليل الأخطاء البشرية.</li>
+                            </ul>
+                        </div>
+                        <div style="flex:1;">
+                            <strong style="color:var(--danger);">التحديات:</strong>
+                            <ul style="margin-top:0.5rem;">
+                                <li>الحاجة إلى بيانات عالية الجودة للتدريب.</li>
+                                <li>تكلفة تطبيق التقنيات المتقدمة.</li>
+                                <li>ضرورة وجود خبرات تقنية متخصصة.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </section>
 
             <!-- Section 5 -->
             <section id="section-5" class="content-section">
                 <h2 class="section-title"><span class="icon">5</span> إدارة مشاريع نظم المعلومات</h2>
-                <p><strong>المشروع:</strong> مجموعة من الأنشطة المترابطة غير الروتينية، لها نقطة بداية ونهاية محددة بوضوح، يتم تنفيذها لتحقيق هدف/منتج فريد في إطار موازنة تقديرية.</p>
+                <p><strong>تعريف المشروع (جمعية إدارة المشاريع البريطانية):</strong> مجموعة من الأنشطة المترابطة غير الروتينية، لها بدايات ونهايات زمنية محددة، يتم تنفيذها من قبل شخص أو منظمة لتحقيق أهداف محددة، في إطار معايير الكلفة والزمن والجودة المخطط لها.</p>
+
+                <p><strong>العناصر المتوافرة في مفهوم المشروع:</strong>
+                   (1) أنشطة مترابطة غير روتينية. (2) لها بدايات ونهايات زمنية. (3) فترة زمنية محددة. (4) موازنة تقديرية. (5) هدف فريد (سلعة/خدمة). (6) معايير كلفة وزمن وجودة.
+                </p>
+                
+                <p><strong>أنواع المشاريع:</strong> خدمية، صناعية، اجتماعية، سياحية، إنتاجية، وغيرها.</p>
 
                 <div class="alert-box" style="text-align: center; border-right: none; border-bottom: 5px solid var(--secondary); background: rgba(0,0,0,0.4);">
                     <h3 style="color: #fff; margin-bottom: 1.5rem; font-weight:800; text-shadow:0 2px 4px rgba(0,0,0,0.5);">المحددات الثلاثية للمشروع (Triple Constraints)</h3>
@@ -660,7 +788,7 @@
                 
                 <ol>
                     <li>
-                        <strong>مرحلة إدراك فكرة المشروع:</strong> دراسة الحاجة وجدوى المشروع المبدئية. يستخدم هنا أسلوب <strong>شجرة المشاكل</strong> لتحليل الوضع.
+                        <strong>مرحلة إدراك فكرة المشروع:</strong> دراسة الحاجة وجدوى المشروع المبدئية. يستخدم هنا أسلوب <strong>شجرة المشاكل</strong>. كما يتم فيها <strong>صياغة أهداف المشروع</strong> بإعادة صياغة الوضعيات السلبية بشكل إيجابي.
                         <div class="tree-container">
                             <div class="tree-level tree-top">القمة / الأغصان (الآثار والانعكاسات) <br><span style="font-size:0.9rem; font-weight:600; opacity:0.9;">مثال: تأخر الركاب وإصاباتهم</span></div>
                             <div class="tree-level tree-middle">الجذع (المشكلة المركزية الرئيسية) <br><span style="font-size:0.9rem; font-weight:600; opacity:0.9;">مثال: كثرة حوادث الحافلات</span></div>
@@ -668,7 +796,7 @@
                         </div>
                     </li>
                     <li>
-                        <strong>مرحلة تحديد المشروع:</strong> التخطيط، تحديد الموارد، وضع الموازنة، الجداول الزمنية (Microsoft Project). تطبيق مبدأ <strong style="color:var(--primary);">تجزئة نطاق العمل (WBS)</strong>، وتحديد <strong style="color:var(--primary);">أصحاب المصلحة (Stakeholders)</strong> كالمجتمع والجهات الحكومية.
+                        <strong>مرحلة تحديد المشروع:</strong> التخطيط، تحديد الموارد، وضع الموازنة، الجداول الزمنية (مثل Microsoft Project لتقدير الوقت لكل نشاط A,B,C..). تطبيق مبدأ <strong style="color:var(--primary);">تجزئة نطاق العمل (WBS)</strong>، وتحديد <strong style="color:var(--primary);">أصحاب المصلحة (Stakeholders)</strong>.
                     </li>
                     <li>
                         <strong>مرحلة التنفيذ:</strong> الرقابة على التنفيذ، رفع التقارير، تصميم نظم المتابعة، مقارنة المنفذ بالمخطط، واتخاذ الإجراءات التصحيحية.
@@ -715,12 +843,12 @@
 
             <!-- Quiz Section -->
             <section id="quiz-section" class="content-section quiz-section" style="background: rgba(30, 20, 15, 0.85); border: 1px solid var(--primary); box-shadow: 0 0 40px rgba(212, 175, 55, 0.15);">
-                <h2 class="section-title" style="color: var(--primary); text-shadow:0 2px 4px rgba(0,0,0,0.5);"><span class="icon" style="background: linear-gradient(135deg, var(--secondary), var(--primary));">📖</span> التقييم الأكاديمي الشامل (30 سؤال)</h2>
-                <p style="color: var(--text-gray); margin-bottom: 2.5rem; font-size: 1.15rem; font-weight: 600;">يختبر هذا التقييم مدى فهمك المعماري للمقرر من خلال حالات دراسية تحاكي الواقع المهني (سيناريوهات).</p>
+                <h2 class="section-title" style="color: var(--primary); text-shadow:0 2px 4px rgba(0,0,0,0.5);"><span class="icon" style="background: linear-gradient(135deg, var(--secondary), var(--primary));">📖</span> التقييم الأكاديمي التطبيقي (لعب أدوار وسيناريوهات)</h2>
+                <p style="color: var(--text-gray); margin-bottom: 2.5rem; font-size: 1.15rem; font-weight: 600;">يختبر هذا التقييم قدرتك كمحلل أو مدير على اتخاذ القرارات وحل المشكلات بناءً على سيناريوهات ومراحل واقعية.</p>
 
                 <div id="quiz-app">
                     <div class="quiz-status">
-                        <span id="q-counter">السؤال 1 من 30</span>
+                        <span id="q-counter">السؤال 1 من 20</span>
                         <span id="score-counter">إجابات صحيحة: 0</span>
                     </div>
 
@@ -768,48 +896,34 @@
             });
         });
 
+        // ---------------------------------------------------------
+        // NEW QUIZ DATA: Pattern-based (Roleplay, Scenarios, Modify vs Stay)
+        // ---------------------------------------------------------
         const quizData = [
-            // 1. المفاهيم
-            { q: "في مستشفى حكومي، طُلب منك دراسة المشاكل التي تواجه الاستقبال وتحديد احتياجاتهم لتسريع العمل. أنت الآن تقوم بـ:", options: ["تصميم النظم", "تحليل النظم", "كتابة الكود", "التشغيل"], correct: 1, exp: "مرحلة فهم المشكلة، تحديد نقاط الضعف، وجمع المتطلبات تُعرف بـ (تحليل النظم)." },
-            { q: "بعد جلوسك مع موظفي الاستقبال، قمت بتحديد شكل الشاشات ونوع قاعدة البيانات المطلوبة لتخزين بيانات المرضى. هذا يمثل:", options: ["تحليل النظم", "تصميم النظم", "نمذجة البيانات الاستراتيجية", "التقييم المستمر"], correct: 1, exp: "تحويل المتطلبات إلى مخطط عملي لبناء الواجهات وقواعد البيانات يندرج تحت (تصميم النظم)." },
-            { q: "الهدف الجوهري من عملية تحليل وتصميم النظم قبل البدء ببرمجة أي تطبيق هو:", options: ["تقليل فشل المشاريع وضمان توافقها مع أهداف المؤسسة", "الاستغناء عن الموظفين", "زيادة التكاليف التشغيلية", "شراء معدات صيانة جديدة"], correct: 0, exp: "التخطيط السليم (التحليل والتصميم) يضمن كفاءة العمليات ويقلل نسبة الفشل والأخطاء التقنية المكلفة." },
+            /* Pattern 1: Roleplay (Manager/Employee) & Decision/Stages */
+            { q: "ضع نفسك مكان مدير في شركة. لاحظت أن معاملات المراجعين تستغرق وقتاً طويلاً جداً يمتد لـ 33 يوماً بسبب كثرة التواقيع الورقية. كمدير، ما هو القرار الصحيح لتقليص المدة، وفي أي مرحلة يجب البدء؟", options: ["شراء خوادم جديدة فورا لتسريع الأجهزة (مرحلة التنفيذ)", "تحليل العمليات الحالية وتقليص مهام السكرتاريا إلى مهام فنية (مرحلة تحليل النظم)", "إجبار الموظفين على العمل لساعات أطول (مرحلة التشغيل)", "الاستغناء عن النظام التقني بالكامل والعودة للورق"], correct: 1, exp: "لتحقيق تميز (One Stop Shopping) يجب البدء أولاً بـ 'تحليل العمليات' لتقليص الخطوات البيروقراطية الزائدة قبل البدء بالبرمجة." },
+            { q: "ضع نفسك مكان موظف في شركة تم فرض نظام معلومات جديد عليه دون أخذ رأيه. النظام معقد وبطيء ولا يتناسب مع حجم العمل اليومي مما سبب ازدحاماً. كصاحب قرار في الفريق، كيف تصحح هذا الخطأ، وما هي المرحلة التي تم تجاوزها سابقاً؟", options: ["تم تجاوز مرحلة 'تحليل المتطلبات' والحل هو العودة لدراسة الوضع الحالي واحتياجات الموظف.", "تم تجاوز مرحلة 'نهاية المشروع' والحل هو التصفية فوراً.", "تم تجاوز 'التشغيل' والحل هو إجبار الموظف على الاستخدام.", "لا يوجد خطأ، النظام يحتاج فقط إلى تغيير ألوان الشاشات (التصميم)."], correct: 0, exp: "شراء أو فرض نظام دون دراسة النظام الحالي واحتياجات المستخدمين (تحليل المتطلبات) يؤدي دائماً لفشل النظام ورفضه." },
+            { q: "ضع نفسك مكان مدير مشروع تقني. العميل يطلب منك إنهاء المشروع في نصف المدة المحددة (الوقت)، مع إضافة ميزات جديدة (نطاق العمل)، دون زيادة الميزانية (التكلفة). ما هو قرارك بناءً على علم إدارة المشاريع؟", options: ["أوافق فوراً لإرضاء العميل مهما كان الثمن.", "أرفض الطلب، لأن الإخلال بـ 'المحددات الثلاثية' (الوقت، التكلفة، النطاق) سيؤدي حتماً لفشل المشروع.", "أوافق على إضافة الميزات وأتجاهل عامل التكلفة.", "ألغي المشروع بالكامل في مرحلة التشغيل."], correct: 1, exp: "حسب المحددات الثلاثية للمشروع، أي تغيير في النطاق يجب أن يرافقه تغيير في التكلفة أو الوقت، وإلا فشل المشروع." },
+
+            /* Pattern 2: Scenario -> Stay as is or Modify? */
+            { q: "سيناريو: مستشفى تستخدم نظاماً قديماً لحفظ السجلات منذ 15 عاماً. النظام لا يتعطل أبداً ويؤدي غرضه الأساسي، ولكنه لا يسمح بمشاركة الملفات بين قسم الطوارئ والمختبر، مما يضطر المريض لطباعة أوراقه وحملها باليد. بناءً على ما درست، هل يبقى النظام كما هو أو يحتاج إلى تعديل؟ وكيف؟", options: ["يبقى كما هو لأنه مستقر ولا يتعطل (يعمل بكفاءة).", "يحتاج لتعديل من خلال تعيين موظفين إضافيين لنقل الورق يدوياً.", "يحتاج إلى تعديل عبر (تصميم نظام معلومات متكامل) يربط الأقسام ببعضها ويوفر قواعد بيانات مشتركة.", "يبقى كما هو مع تغيير شاشات العرض فقط لتبدو حديثة."], correct: 2, exp: "النظام الذي لا يحقق الكفاءة في العمليات والتكامل (Integration) يحتاج إلى إعادة تصميم ليلبي المتطلبات الحديثة ويوفر الوقت." },
+            { q: "سيناريو: شركة من الشركات كانت تبحث عن نظام معلومات لإدارة الموارد البشرية، وقامت بشراء نظام جاهز ممتاز من الخارج. بعد التركيب، اكتشفت أن النظام لا يدعم قوانين الضريبة والعمل المحلية الخاصة بالدولة. هل يبقى النظام كما هو أو يحتاج إلى تعديل؟ وما هو التحليل الذي تم تجاهله؟", options: ["يبقى كما هو، وعلى الشركة تغيير سياساتها.", "يحتاج إلى تعديل. تم تجاهل تحليل PESTLE (العوامل القانونية L والسياسية P) قبل الشراء.", "يحتاج لتعديل. تم تجاهل أداة شجرة المشاكل فقط.", "يبقى كما هو، وتم تجاهل أتمتة الكود باستخدام الذكاء الاصطناعي."], correct: 1, exp: "تجاهل دراسة البيئة الخارجية والقوانين (تحليل PESTLE) يؤدي لشراء نظام يتعارض مع التشريعات ويحتاج لتعديل مكلف." },
+            { q: "سيناريو: بنك يستخدم نظاماً دقيقاً جداً. مدخلات النظام سليمة والمخرجات سليمة. لكن العملاء يشتكون من أن شاشات الصراف الآلي معقدة جداً وصعبة الفهم. هل يبقى النظام أو يحتاج لتعديل، وفي أي جزء؟", options: ["يبقى كما هو لأن المدخلات والمخرجات سليمة.", "يحتاج لتعديل جذري في قاعدة البيانات (المدخلات).", "يحتاج لتعديل وتطوير في مرحلة (تصميم النظم - واجهات المستخدم) ليكون أكثر سهولة.", "يحتاج لإلغاء الصراف الآلي بالكامل."], correct: 2, exp: "سهولة الاستخدام هي من متطلبات المستخدم، وتطوير واجهات المستخدم يقع ضمن مرحلة 'تصميم النظم'." },
+
+            /* Pattern 3: Analyst facing a problem -> Solution/Recommendations */
+            { q: "سؤال: أنت كمحلل عرضت عليك مشكلة في منصة تعليمية تتمثل في: 'سقوط السيرفرات المتكرر بسبب الضغط المفاجئ للطلاب في أيام الامتحانات'. كيف تقدم توصية تقنية حديثة لحل هذه المشكلة بناءً على ما درست؟", options: ["أوصي بكتابة الكود البرمجي من الصفر بطريقة يدوية.", "أوصي باستخدام 'الذكاء الاصطناعي' لتحليل أوقات الدخول، والتنبؤ بالاختناقات (Bottlenecks) لزيادة سعة الخادم مسبقاً.", "أوصي بتقليل عدد الطلاب المقبولين في الجامعة.", "أوصي باستخدام مخطط (شجرة المشاكل) كحل برمجي نهائي للمشكلة."], correct: 1, exp: "الذكاء الاصطناعي يُستخدم كأداة حديثة للتنبؤ بمناطق الضغط (الاختناقات) وتحسين أداء النظام المستقبلي بناءً على البيانات التاريخية." },
+            { q: "سؤال: أنت كمحلل طلب منك مديرك اكتشاف الثغرات الأمنية في نظام الدفع الإلكتروني الجديد قبل إطلاقه للجمهور. كيف ستحل هذه المشكلة (كيف تختبر النظام) بأحدث الطرق؟", options: ["استخدام معالجة اللغة الطبيعية (NLP) لقراءة الشكاوى القديمة.", "توظيف عملاء حقيقيين لتجربة النظام بأموالهم الخاصة.", "استخدام 'الذكاء الاصطناعي' لتوليد حالات اختبار تلقائية (مثل إدخال بطاقات وهمية أو قطع الإنترنت فجأة) لاكتشاف الثغرات.", "تجاهل الاختبار وإطلاق النظام فوراً بناءً على ثقتنا بالمبرمجين."], correct: 2, exp: "تطبيق الذكاء الاصطناعي في مرحلة (اختبار النظام System Testing) يولد سيناريوهات فشل تلقائية ومكثفة لضمان أمان النظام." },
+            { q: "سؤال: أنت كمحلل بيانات بوزارة الداخلية، عرضت عليك قاعدة بيانات ضخمة تحتوي على أرقام لجرائم سيبرانية مقسمة حسب 'نوع الجريمة' وحسب 'جنس مرتكبها' (ذكر/أنثى) معاً في نفس الوقت. ما هي توصيتك لأفضل أداة لـ (نمذجة وعرض هذه البيانات) أمام الوزير؟", options: ["استخدام المضلع التكراري البسيط.", "استخدام طريقة 'الأعمدة البيانية المجزأة / المتلاصقة' لأنها تقارن متغيرين معاً.", "استخدام طريقة الأعمدة البيانية البسيطة جداً لعرض متغير واحد.", "استخدام جدول Microsoft Project."], correct: 1, exp: "الأعمدة المجزأة أو المتلاصقة هي الأداة الإحصائية الأنسب لمقارنة متغيرين داخل نفس الفئة (نوع الجريمة مقسم داخلياً حسب الجنس)." },
+
+            /* Pattern 4: Recall what was explained (Stages & Concepts context) */
+            { q: "سيناريو يتبعه سؤال ويحتاج تذكر ما تم شرحه: قررت شركة نقل تطوير تطبيق جديد. أثناء جمع المعلومات باستخدام (شجرة المشاكل)، أين يجب أن تضع عبارة 'عدم صيانة الحافلات وتلف محركاتها' كجزء من التحليل؟", options: ["في القمة والأغصان (الآثار والانعكاسات).", "في الجذع (المشكلة الرئيسية).", "في الجذور (الأسباب الأساسية).", "خارج الشجرة تماماً كعامل خارجي."], correct: 2, exp: "في أسلوب شجرة المشاكل، الجذور تمثل دائماً (المسببات الأساسية) التي تؤدي لظهور المشكلة." },
+            { q: "سيناريو يتبعه سؤال: قام مدير مشروعك بالطلب منك البدء بعمل جدول زمني مفصل (Microsoft Project)، وتجزئة نطاق العمل (WBS)، وحصر الموارد والموازنات المادية. في أي مرحلة من مراحل دورة حياة المشروع أنت تعمل الآن؟", options: ["مرحلة إدراك فكرة المشروع.", "مرحلة تحديد المشروع (التخطيط).", "مرحلة التنفيذ والرقابة.", "مرحلة التشغيل وقياس الأثر."], correct: 1, exp: "تجزئة العمل WBS، الجداول الزمنية، وحصر الموارد والموازنات هي الإجراءات الحرفية الخاصة بـ (مرحلة تحديد المشروع)." },
+            { q: "سيناريو يتبعه سؤال: نظام المؤسسة القديم تم تطويره بحيث أصبح الموظف لا يستغرق سوى 5 أيام لإنجاز معاملة بدلاً من 33 يوماً، وتم دمج جميع الخطوات الإدارية بخطوات فنية رقمية عبر نافذة واحدة. ماذا نطلق على هذا المفهوم علمياً في المادة؟", options: ["تجزئة العمل (WBS).", "One Stop Shopping (الوقفة الواحدة / الحكومة الإلكترونية المتكاملة).", "دعم اتخاذ القرار بالذكاء الاصطناعي.", "المحددات الثلاثية للمشروع."], correct: 1, exp: "دمج الخطوات وتقليصها لتتم عبر نافذة متكاملة واحدة يطلق عليه مصطلح (One Stop Shopping) نحو المؤسسات الرقمية والذكية." },
+            { q: "ضع نفسك مكان محلل استراتيجي قبل إطلاق نظام معلومات جديد. وجدت أن هناك 'منحة حكومية مجانية للتحول الرقمي' يمكنك الاستفادة منها، ولكن 'فريق العمل لديك ضعيف جداً تقنياً'. أين تضع هاتين النقطتين في تحليل SWOT؟", options: ["المنحة: نقطة قوة / الفريق: تهديد.", "المنحة: فرصة (Opportunity) / الفريق: نقطة ضعف (Weakness).", "المنحة: نقطة قوة / الفريق: نقطة ضعف.", "المنحة: تهديد / الفريق: نقطة قوة."], correct: 1, exp: "المنحة عامل (خارجي إيجابي) تُصنف كفرصة. وضعف الفريق عامل (داخلي سلبي) يُصنف كنقطة ضعف تحت سيطرة المؤسسة." },
             
-            // 2. المكونات والعمليات والتميز
-            { q: "في نظام ضريبة الدخل، إدخال راتب الموظف في النظام يُعتبر:", options: ["تغذية راجعة", "مخرجات", "عمليات", "مدخلات"], correct: 3, exp: "البيانات الخام التي تدخل للنظام لتتم معالجتها تُسمى المدخلات." },
-            { q: "عند قيام النظام بضرب راتب الموظف بنسبة 10% واقتطاعها، هذه الخطوة تسمى:", options: ["مدخلات", "عمليات", "مخرجات", "أصحاب مصلحة"], correct: 1, exp: "المعالجة والاحتساب وتحويل البيانات تمثل (العمليات)." },
-            { q: "حسب المادة، لتحقيق 'التميز' (Excellence) في النظام، يجب تحقيق ستة أمور أساسية منها:", options: ["عمل الشيء الصحيح، بالطريقة الصحيحة، بالوقت والمكان الصحيحين", "استبعاد العنصر البشري تماماً", "تجاهل التغذية الراجعة", "تجاوز الموازنة لتحقيق الجودة"], correct: 0, exp: "التميز يتطلب: الشيء الصحيح، الطريقة، الوقت، المكان، الأشخاص، والهدف الصحيح." },
-            { q: "نجحت دائرة الأراضي في تقليص إجراءات نقل الملكية من 33 يوماً و11 خطوة بيروقراطية، إلى 5 أيام عبر 4 خطوات فنية رقمية فقط. هذا يمثل تطبيقاً لـ:", options: ["تحليل PESTLE", "تحليل العمليات (One Stop Shopping)", "المدرج التكراري", "الذكاء الاصطناعي التوليدي"], correct: 1, exp: "دمج وتقليص المهام وتوفير خدمة متكاملة يعبر عن تحليل العمليات للوصول إلى المؤسسات الذكية." },
-            
-            // 3. نمذجة البيانات
-            { q: "فائدة 'نمذجة البيانات' لفريق العمل تكمن في:", options: ["إلغاء الحاجة لمهندسي الشبكات", "تحقيق الاتساق، تقليل أخطاء قواعد البيانات، وتسهيل التواصل بين الفرق", "الاستغناء عن مرحلة التحليل الاستراتيجي", "إعداد خطط التسويق للبرنامج"], correct: 1, exp: "النموذج المرئي للبيانات يوحد الرؤية ويمنع الأخطاء أثناء تصميم قاعدة البيانات." },
-            { q: "إذا أردت عرض إحصائية تقارن بين 'عدد الجرائم السيبرانية' باختلاف أنواعها (سرقة، تخريب، احتيال) بشكل مباشر. الأداة المرئية الأنسب هي:", options: ["الأعمدة البيانية البسيطة", "شجرة المشاكل", "الأعمدة المتلاصقة/المجزأة", "مخطط WBS"], correct: 0, exp: "الأعمدة البيانية البسيطة هي الأفضل لمقارنة المتغيرات الأحادية المستقلة." },
-            { q: "مديرك طلب رسم بياني لنوع الجرائم، بحيث يوضح داخل كل عمود نسبة (الذكور والإناث) مرتكبي هذه الجريمة. ستستخدم:", options: ["المدرج التكراري", "الأعمدة المجزأة / المتلاصقة", "المنحنى التكراري", "الأعمدة البسيطة"], correct: 1, exp: "تُستخدم الأعمدة المجزأة لعرض ومقارنة متغيرين داخل نفس الفئة (نوع الجريمة مقسم حسب الجنس)." },
-            { q: "الشكل البياني الذي يتم رسمه بتنصيف الأضلاع العلوية للمستطيلات ووصلها بقطع مستقيمة هو:", options: ["الأعمدة البسيطة", "المدرج التكراري", "المضلع التكراري", "المخطط الدائري"], correct: 2, exp: "هذا هو التعريف الحرفي الإحصائي للمضلع التكراري في المادة العلمية." },
-
-            // 4. الذكاء الاصطناعي
-            { q: "قمت باستخدام تقنية (NLP) لتحليل آلاف التقييمات النصية للعملاء واستخراج الميزات التي يطلبونها في التطبيق. هذا تطبيق للذكاء الاصطناعي في مرحلة:", options: ["كتابة الكود", "تحليل متطلبات النظام", "اختبار النظام", "التنبؤ بالاختناقات"], correct: 1, exp: "معالجة اللغة الطبيعية لقراءة الوثائق والملاحظات واستخراج الاحتياجات هو ضمن مرحلة تحليل المتطلبات." },
-            { q: "نظام تعليمي حلل أوقات الذروة، وأعطى تحذيراً: 'الضغط سيزداد بنسبة 200% خلال أسبوع الامتحانات، يُنصح بزيادة سعة الخوادم'. يمثل هذا قدرة الـ AI على:", options: ["أتمتة كتابة الكود", "توليد حالات الاختبار التلقائية", "تحسين الأداء والتنبؤ بالاختناقات", "تصميم واجهة المستخدم"], correct: 2, exp: "تحليل البيانات السابقة للتنبؤ باحتياجات الخوادم المستقبلية (Bottlenecks) هو من مزايا تحسين الأداء." },
-            { q: "قام الـ AI بتغذية نظام الدفع ببيانات بطاقات وهمية، ومحاولة قطع الإنترنت أثناء عملية الدفع لاكتشاف أي خلل. هذا يندرج تحت:", options: ["اختبار النظام (System Testing)", "تحليل المتطلبات", "بناء قاعدة البيانات", "تحديد أصحاب المصلحة"], correct: 0, exp: "إنشاء سيناريوهات فشل وحالات اختبار تلقائية لاكتشاف الثغرات هو جوهر مرحلة اختبار النظام." },
-            { q: "توفير مخططات التصميم لأداة ذكاء اصطناعي لتقوم فوراً بتحويلها إلى برمجة فعلية (كود). هذه الميزة تسمى:", options: ["Code Generation (أتمتة كتابة الكود)", "System Analysis", "SWOT Analysis", "PESTLE Analysis"], correct: 0, exp: "أتمتة كتابة الكود (Code Generation) هي القدرة على توليد كود برمجي بناءً على المدخلات أو المخططات." },
-
-            // 5. إدارة المشاريع ودورة الحياة والمحددات
-            { q: "التعريف الصحيح للمشروع هو أنه:", options: ["عمليات روتينية متكررة يومياً بلا نهاية", "مجموعة أنشطة غير روتينية، لها بداية ونهاية وموازنة، لتحقيق هدف فريد", "نشاط يركز فقط على البرمجة", "خطة استراتيجية مفتوحة المدة"], correct: 1, exp: "المشروع يتميز بأنه مؤقت (له بداية ونهاية)، غير روتيني، ومقيد بموازنة." },
-            { q: "تأخر المبرمجون في تسليم النظام شهرين عن الموعد، مما اضطر الشركة لدفع رواتب إضافية. هذا يوضح العلاقة بين:", options: ["البيئة السياسية والاقتصادية", "مكونات النظام (المدخلات والمخرجات)", "المحددات الثلاثية (الوقت، التكلفة، النطاق)", "نقاط الضعف والقوة"], correct: 2, exp: "المثلث الذهبي للمشروع (المحددات الثلاثية) مترابط بقوة؛ خلل الوقت يؤدي لزيادة التكلفة." },
-            { q: "في مرحلة 'إدراك فكرة المشروع'، نستخدم 'شجرة المشاكل' لتحليل الوضع. 'تأخر الركاب وحدوث إصابات' في شجرة حادث الحافلة يمثل:", options: ["الجذور (الأسباب)", "الجذع (المشكلة المركزية)", "القمة / الأغصان (الآثار والانعكاسات)", "الحلول"], correct: 2, exp: "النتائج والتداعيات الناتجة عن المشكلة تُمثل دائماً في أعلى الشجرة (القمة/الأغصان)." },
-            { q: "في نفس الشجرة، 'غياب الصيانة الدورية وعدم كفاءة السائقين' يمثل:", options: ["الجذور (الأسباب)", "الجذع (المشكلة المركزية)", "القمة (الآثار)", "التغذية الراجعة"], correct: 0, exp: "المسببات الأساسية للمشكلة تكمن في الجذور." },
-            { q: "متى يتم تطبيق مبدأ (تجزئة نطاق العمل - WBS) لتحديد الموارد البشرية ووضع الموازنات وتصميم نظم المتابعة؟", options: ["مرحلة إدراك الفكرة", "مرحلة تحديد المشروع", "مرحلة التشغيل", "مرحلة التصفية"], correct: 1, exp: "مرحلة تحديد المشروع هي مرحلة التخطيط التفصيلي، وتشمل الموازنات، الموارد، وتجزئة العمل." },
-            { q: "مشروعك الآن قيد البرمجة الفعلية، وأنت كمدير تقوم بالمراقبة اليومية، وترفع التقارير، وتقارن ما تم إنجازه بالجدول الزمني المخطط لتصحيح الأخطاء. أنت في مرحلة:", options: ["التحديد", "التنفيذ", "إدراك الفكرة", "التشغيل"], correct: 1, exp: "المراقبة والمقارنة واتخاذ الإجراءات التصحيحية هي مسؤوليات مرحلة (التنفيذ)." },
-            { q: "تم تسليم التطبيق للجمهور. بعد 3 أشهر، قمت بجمع بيانات لمعرفة مدى تحقق الأهداف وانعكاساته الحقيقية على المستخدمين. هذا (قياس الأثر والاستدامة) يتم في مرحلة:", options: ["نهاية المشروع", "تحديد المشروع", "تشغيل المشروع", "التحليل الاستراتيجي"], correct: 2, exp: "مرحلة التشغيل هي التي يتم فيها تقديم الخدمة فعلياً وقياس أثرها على أرض الواقع." },
-            { q: "أثناء بناء نظام لمستشفى، قمت بحصر: الأطباء، المرضى، وزارة الصحة، والشركة المبرمجة. جميع هؤلاء يُطلق عليهم في إدارة المشاريع مصطلح:", options: ["المنافسون (التهديدات)", "أصحاب المصلحة (Stakeholders / الجهات المعنية)", "مديرو المشروع", "المدخلات"], correct: 1, exp: "أي شخص أو جهة يؤثر أو يتأثر بالمشروع هو من أصحاب المصلحة." },
-
-            // 6. التحليل الاستراتيجي PESTLE & SWOT
-            { q: "أثناء تطويرك لتطبيق توصيل، اكتشفت أن 'فريق البرمجة لديك يفتقر للخبرة في تقنية الـ GPS'. ضمن تحليل SWOT، هذا يُصنف:", options: ["تهديد (Threat)", "فرصة (Opportunity)", "نقطة قوة (Strength)", "نقطة ضعف (Weakness)"], correct: 3, exp: "نقص الخبرة هو خلل داخلي في منظمتك يمكنك معالجته، لذا هو (نقطة ضعف)." },
-            { q: "ضمن تحليل SWOT لشركة تكسي محلية تطور تطبيقها الخاص، تبين أن 'شركة UBER العالمية ستدخل السوق المحلي قريباً'. يُصنف هذا كـ:", options: ["نقطة ضعف", "تهديد (Threat)", "فرصة", "نقطة قوة"], correct: 1, exp: "المنافسة الخارجية القادمة هي عامل خارجي سلبي خارج سيطرتك المباشرة، ويمثل (تهديداً)." },
-            { q: "قررت وزارة البيئة حظر التعاملات الورقية. كشركة برمجيات، تطويرك لنظام 'أرشفة إلكترونية' لبيعه للوزارة يمثل في تحليل SWOT:", options: ["تهديداً", "نقطة ضعف", "فرصة (Opportunity)", "نقطة قوة"], correct: 2, exp: "القوانين التي تفتح لك أسواقاً جديدة هي عوامل خارجية إيجابية (فرص)." },
-            { q: "قانون حظر التعاملات الورقية الصادر عن الحكومة الذي ذكرناه في السؤال السابق، يُصنف في تحليل (PESTLE) كعامل:", options: ["اقتصادي (E)", "قانوني (L) / سياسي (P) / بيئي (E)", "تقني (T)", "اجتماعي (S)"], correct: 1, exp: "التشريعات الحكومية تتقاطع بين السياسي، القانوني، وإذا خصت البيئة فهي بيئية ضمن نموذج PESTLE." },
-            { q: "شركة أجنبية أرادت إطلاق تطبيق مالي في دولة ما، لكنها واجهت رفضاً لأن 'عادات وثقافة المجتمع' لا تثق بالبنوك الإلكترونية وتفضل الكاش. في PESTLE، هذا عامل:", options: ["اجتماعي (Social)", "تقني (Technological)", "سياسي (Political)", "بيئي (Environmental)"], correct: 0, exp: "الثقافة، التكوين الديموغرافي، وعادات المجتمع تصنف كعوامل اجتماعية." },
-            { q: "استخدام برنامج Microsoft Project في إدارة المشاريع يفيد تحديداً في مرحلة:", options: ["التشغيل وقياس الأثر", "مرحلة إدراك الفكرة", "مرحلة التحديد (لوضع الجداول الزمنية ومتابعة الإنجاز)", "تحليل PESTLE الماكرو"], correct: 2, exp: "البرنامج يُستخدم لجدولة المهام الزمنية ومراقبة الإنجاز، وهذا يخطط له في مرحلة التحديد ويراقب في التنفيذ." },
-            { q: "سؤال شامل: إذا تجاهلت مرحلة 'تحليل النظام' وقفزت مباشرة لـ 'التصميم وكتابة الكود'، ما هي النتيجة الحتمية حسب المقرر؟", options: ["نظام سريع ومتميز", "نظام لا يلبي متطلبات المستخدمين (عمل الشيء غير الصحيح)", "توفير التكاليف والموازنة", "تحسين الأثر والاستدامة"], correct: 1, exp: "التحليل يحدد (ماذا نريد). تخطيه يعني أنك ستبني نظاماً برمجياً قد يكون ممتازاً ولكنه يحل المشكلة الخطأ." }
+            /* Mixed Complex Roleplay */
+            { q: "أنت كمحلل وعرضت عليك مشكلة: مدير يشتكي أن النظام البرمجي الذي تم استلامه من المبرمجين 'ممتاز وسريع جداً، ولكنه لا يحل المشكلة الحقيقية للشركة' (تم إنجاز العمل الخاطئ باحترافية). في أي قاعدة من قواعد 'التميز Excellence' الستة فشل هذا النظام؟", options: ["العمل بالوقت الصحيح.", "العمل بالمكان الصحيح.", "عمل الشيء الصحيح (الهدف الصحيح) أولاً.", "العمل مع الناس الأصحاح."], correct: 2, exp: "التميز يتطلب تحقيق (عمل الشيء الصحيح) أولاً لتلبية الحاجة، ثم (بطريقة صحيحة). عمل الشيء الخطأ بطريقة ممتازة يعتبر فشلاً." },
+            { q: "سيناريو: مشروع تقني قيد العمل، أنت تتفقد شاشة Microsoft Project، ولاحظت أن المهمة (C) تأخرت عن موعدها الزمني، وتقييم إنجازها هو 50% فقط، مما سيعطل تسليم المشروع، وستضطر لدفع غرامة تأخير. ما هي المرحلة التي تقوم بها الآن؟", options: ["مرحلة تحديد المشروع.", "مرحلة التنفيذ (مقارنة المنفذ بالمخطط والرقابة).", "مرحلة إدراك الفكرة.", "مرحلة نهاية المشروع."], correct: 1, exp: "متابعة نسب الإنجاز على الجداول ومقارنة المخطط بالمنفذ واكتشاف التأخيرات يتم أثناء (مرحلة التنفيذ)." }
         ];
 
         let currentQ = 0;
@@ -864,7 +978,7 @@
                 clickedBtn.classList.add('incorrect');
             }
 
-            elExpBox.innerHTML = `<strong style="color: var(--primary);">التفسير الأكاديمي:</strong> <br> ${q.exp}`;
+            elExpBox.innerHTML = `<strong style="color: var(--primary);">التبرير التحليلي:</strong> <br> ${q.exp}`;
             elExpBox.style.display = 'block';
             elExpBox.style.animation = 'slideIn 0.4s ease forwards';
 
@@ -894,19 +1008,19 @@
             scoreCircle.innerText = `${perc}%`;
             
             if (perc >= 90) {
-                feedback.innerText = "🌟 أداء استثنائي وإبداعي! فهمك لمبادئ النظم يضاهي المحللين المحترفين.";
+                feedback.innerText = "🌟 أداء تحليلي استثنائي! أثبتت قدرة عالية كمدير وكمحلل نظم على اتخاذ القرارات الصحيحة وحل السيناريوهات المعقدة.";
                 scoreCircle.style.color = "var(--primary)";
                 scoreCircle.style.borderColor = "var(--primary)";
                 scoreCircle.style.boxShadow = "0 0 40px var(--primary), inset 0 0 20px var(--primary)";
                 feedback.style.color = "var(--primary)";
             } else if (perc >= 70) {
-                feedback.innerText = "✨ مستوى متقدم ورائع! استيعابك شامل وتستطيع تطبيق المفاهيم بنجاح.";
-                scoreCircle.style.color = "var(--secondary)";
-                scoreCircle.style.borderColor = "var(--secondary)";
-                scoreCircle.style.boxShadow = "0 0 40px var(--secondary), inset 0 0 20px var(--secondary)";
-                feedback.style.color = "var(--secondary)";
+                feedback.innerText = "✨ مستوى متقدم! قراراتك الإدارية والتحليلية في السيناريوهات جيدة جداً وتحتاج لتركيز بسيط في بعض المراحل.";
+                scoreCircle.style.color = "var(--success)";
+                scoreCircle.style.borderColor = "var(--success)";
+                scoreCircle.style.boxShadow = "0 0 40px var(--success), inset 0 0 20px var(--success)";
+                feedback.style.color = "var(--success)";
             } else {
-                feedback.innerText = "💡 نتيجة جيدة، لكنك بحاجة لمراجعة المادة الأكاديمية والتركيز على الروابط بين مراحل التحليل ودورة حياة المشروع.";
+                feedback.innerText = "💡 تحتاج إلى مراجعة دورة حياة النظام والتركيز على كيفية حل المشكلات الإدارية والتقنية حسب المقرر الأكاديمي.";
                 scoreCircle.style.color = "var(--danger)";
                 scoreCircle.style.borderColor = "var(--danger)";
                 scoreCircle.style.boxShadow = "0 0 40px var(--danger), inset 0 0 20px var(--danger)";
